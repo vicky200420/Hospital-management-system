@@ -9,7 +9,13 @@
     <aside class="profile-summary-card">
         <div class="profile-cover"></div>
         <div class="profile-summary-body">
-            <div class="avatar avatar-xl">{% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}</div>
+            <div class="avatar avatar-xl profile-photo-frame">
+                {% if patient and patient.photo %}
+                    <img src="{{ patient.photo.url }}" alt="Photo of {{ user.get_full_name|default:user.username }}" class="profile-image">
+                {% else %}
+                    {% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}
+                {% endif %}
+            </div>
             <h2>{{ user.get_full_name|default:user.username }}</h2>
             <p class="text-muted fs-sm mb-3">@{{ user.username }}</p>
             <div class="chip-list justify-center">
@@ -40,7 +46,7 @@
         <h2 class="form-card-title"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Edit Profile</h2>
         <p class="form-subtitle">Update your contact information and emergency details below.</p>
 
-        <form method="POST" action="{% url 'patient_profile' %}" data-submit-loading>
+        <form method="POST" action="{% url 'patient_profile' %}" enctype="multipart/form-data" data-submit-loading>
             {% csrf_token %}
 
             <h3 class="form-section-heading"><i class="fas fa-user" aria-hidden="true"></i> Account Information</h3>
@@ -101,6 +107,16 @@
                             <option value="O-"{% if patient.blood_group == 'O-' %} selected{% endif %}>O-</option>
                         </select>
                     </div>
+                    <div class="form-group">
+                        <label for="p-emergency"><i class="fas fa-phone-volume" aria-hidden="true"></i> Emergency Contact</label>
+                        <input type="tel" id="p-emergency" name="emergency_contact" value="{{ patient.emergency_contact }}" maxlength="15" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="p-photo"><i class="fas fa-camera" aria-hidden="true"></i> Profile Photo <span class="label-hint">Optional</span></label>
+                    <input type="file" id="p-photo" name="photo" accept="image/*">
+                    <span class="form-hint">Upload a clear photo (JPG or PNG). Leave blank to keep your current photo.</span>
+                </div>
                     <div class="form-group">
                         <label for="p-emergency"><i class="fas fa-phone-volume" aria-hidden="true"></i> Emergency Contact</label>
                         <input type="tel" id="p-emergency" name="emergency_contact" value="{{ patient.emergency_contact }}" maxlength="15">

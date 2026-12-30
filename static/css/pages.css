@@ -1168,7 +1168,8 @@
 
 .doctor-media {
   position: relative;
-  height: 250px;
+  min-height: 210px;
+  padding: 46px 16px 16px;
   background: radial-gradient(circle at 50% 35%, rgba(0, 213, 232, 0.18), rgba(11, 41, 66, 0.95) 72%);
   overflow: hidden;
   display: flex;
@@ -1177,28 +1178,53 @@
 }
 
 .doctor-photo {
-  width: 100%;
-  height: 100%;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center center;
+  display: block;
+  margin: 20px auto;
+  border: 3px solid #06c5d8;
+  box-shadow: 0 4px 15px rgba(0, 200, 220, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  flex-shrink: 0;
+  background: rgba(11, 41, 66, 0.92);
+}
+
+.doctor-photo:hover,
+.profile-image:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 200, 220, 0.32);
 }
 
 .doctor-placeholder {
-  width: 100%;
-  height: 100%;
+  width: 120px;
+  height: 120px;
+  margin: 20px auto;
+  border-radius: 50%;
+  border: 3px solid #06c5d8;
+  box-shadow: 0 4px 15px rgba(0, 200, 220, 0.2);
+  background: rgba(11, 41, 66, 0.92);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   color: rgba(0, 213, 232, 0.7);
-  font-size: 3.4rem;
+  font-size: 2.6rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.doctor-placeholder:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 200, 220, 0.32);
 }
 
 .doctor-media-badge {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
   backdrop-filter: blur(8px);
 }
@@ -2265,8 +2291,59 @@
 
 .profile-summary-body .avatar-xl {
   margin: -56px auto var(--space-4);
-  border: 4px solid var(--bg-card);
+}
+
+.profile-summary-body .avatar,
+.profile-summary-body .avatar-xl,
+.profile-photo-frame {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  padding: 0;
+  border: 3px solid #06c5d8;
   background: var(--bg-elevated);
+  box-shadow: 0 4px 15px rgba(0, 200, 220, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  font-size: 2.4rem;
+}
+
+.profile-photo-frame img,
+.profile-summary-body .avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.profile-photo-frame .profile-image {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+}
+
+.profile-photo-frame:hover,
+.profile-summary-body .profile-photo-frame:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 200, 220, 0.32);
+}
+
+.profile-photo-frame .profile-image:hover {
+  transform: none;
+}
+
+@media (max-width: 400px) {
+  .doctor-media-badge {
+    top: 10px;
+    right: 10px;
+  }
 }
 
 .profile-summary-body h2 {

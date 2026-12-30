@@ -124,6 +124,12 @@ class Patient(models.Model):
         max_length=15
     )
 
+    photo = models.ImageField(
+        upload_to="patient_photos/",
+        blank=True,
+        null=True
+    )
+
     created_at = models.DateTimeField(
         auto_now_add=True
     )

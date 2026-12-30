@@ -26,6 +26,7 @@ def patient_register(request):
         emergency_contact = request.POST["emergency_contact"]
         password1 = request.POST["password1"]
         password2 = request.POST["password2"]
+        photo = request.FILES.get("photo")
 
         if password1 != password2:
 
@@ -62,6 +63,7 @@ def patient_register(request):
             blood_group=blood_group,
             address=address,
             emergency_contact=emergency_contact,
+            photo=photo,
         )
 
         messages.success(

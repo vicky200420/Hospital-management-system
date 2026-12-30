@@ -155,6 +155,17 @@
                 <h3><i class="fas fa-user-shield" aria-hidden="true"></i> Health Snapshot</h3>
                 <a href="{% url 'patient_profile' %}" class="btn btn-ghost btn-sm">Edit</a>
             </div>
+            <div class="text-center mb-4">
+                <div class="avatar avatar-xl profile-photo-frame" style="margin: 0 auto 0.75rem;">
+                    {% if patient and patient.photo %}
+                        <img src="{{ patient.photo.url }}" alt="Photo of {{ user.get_full_name|default:user.username }}" class="profile-image">
+                    {% else %}
+                        {% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}
+                    {% endif %}
+                </div>
+                <div class="fw-600">{{ user.get_full_name|default:user.username }}</div>
+                <div class="text-muted fs-sm">Patient Account</div>
+            </div>
             {% if patient %}
                 <div class="text-center mb-4">
                     <span class="badge badge-danger" style="font-size:0.9rem;padding:0.4rem 0.9rem;"><i class="fas fa-droplet" aria-hidden="true"></i> Blood Group: {{ patient.blood_group }}</span>

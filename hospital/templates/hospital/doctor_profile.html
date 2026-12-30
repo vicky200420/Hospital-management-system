@@ -13,9 +13,9 @@
     <aside class="profile-summary-card">
         <div class="profile-cover"></div>
         <div class="profile-summary-body">
-            <div class="avatar avatar-xl">
+            <div class="avatar avatar-xl profile-photo-frame">
                 {% if doctor and doctor.photo %}
-                    <img src="{{ doctor.photo.url }}" alt="Photo of Dr. {{ user.get_full_name|default:user.username }}">
+                    <img src="{{ doctor.photo.url }}" alt="Photo of Dr. {{ user.get_full_name|default:user.username }}" class="profile-image">
                 {% else %}
                     {% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}
                 {% endif %}

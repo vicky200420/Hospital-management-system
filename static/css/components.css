@@ -292,18 +292,40 @@
   font-family: var(--font-heading);
   flex-shrink: 0;
   overflow: hidden;
-  object-fit: cover;
 }
 
 .avatar img {
   width: 100%;
   height: 100%;
+  display: block;
   object-fit: cover;
+  object-position: center center;
+  background: var(--bg-elevated);
 }
 
 .avatar-lg { width: 72px; height: 72px; font-size: 1.4rem; }
 .avatar-xl { width: 112px; height: 112px; font-size: 2.4rem; }
 .avatar-md { width: 48px; height: 48px; font-size: 1rem; }
+
+.profile-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center center;
+  display: block;
+  margin: 20px auto;
+  border: 3px solid #06c5d8;
+  box-shadow: 0 4px 15px rgba(0, 200, 220, 0.2);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+}
+
+.profile-image:hover {
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0, 200, 220, 0.32);
+}
 
 /* ---------- Dashboard Stat Cards ---------- */
 .stats-grid {

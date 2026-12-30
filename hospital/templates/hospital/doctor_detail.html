@@ -16,9 +16,9 @@
     <div>
         <div class="card mb-6 reveal">
             <div class="doctor-profile-head mb-0">
-                <div class="avatar avatar-xl">
+                <div class="avatar avatar-xl profile-photo-frame">
                     {% if doctor.photo %}
-                        <img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.user.get_full_name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                        <img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.user.get_full_name }}" class="profile-image" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
                         <i class="fas fa-user-doctor" style="display:none;"></i>
                     {% else %}
                         <i class="fas fa-user-doctor" aria-hidden="true"></i>
@@ -133,7 +133,7 @@
                 <article class="doctor-card reveal">
                     <div class="doctor-media">
                         {% if doc.photo %}
-                            <img src="{{ doc.photo.url }}" alt="Dr. {{ doc.user.get_full_name }}" class="doctor-photo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <img src="{{ doc.photo.url }}" alt="Dr. {{ doc.user.get_full_name }}" class="doctor-photo profile-image" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
                             <div class="doctor-placeholder" style="display:none;"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
                         {% else %}
                             <div class="doctor-placeholder"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>

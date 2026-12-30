@@ -179,7 +179,18 @@
                 {% if doctor %}<a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-ghost btn-sm">Public Profile</a>{% endif %}
             </div>
             {% if doctor %}
-                <div class="chip-list mb-4">
+                <div class="text-center mb-4">
+                    <div class="avatar avatar-xl profile-photo-frame" style="margin: 0 auto 0.75rem;">
+                        {% if doctor.photo %}
+                            <img src="{{ doctor.photo.url }}" alt="Photo of Dr. {{ user.get_full_name|default:user.username }}" class="profile-image">
+                        {% else %}
+                            {% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}
+                        {% endif %}
+                    </div>
+                    <div class="fw-600">Dr. {{ user.get_full_name|default:user.username }}</div>
+                    <div class="text-muted fs-sm">{{ doctor.specialization }}</div>
+                </div>
+                <div class="chip-list mb-4 justify-center">
                     <span class="badge {% if doctor.available %}badge-available{% else %}badge-unavailable{% endif %}">
                         <i class="fas {% if doctor.available %}fa-circle-check{% else %}fa-circle-pause{% endif %}" aria-hidden="true"></i>
                         {% if doctor.available %}Accepting Bookings{% else %}Unavailable{% endif %}

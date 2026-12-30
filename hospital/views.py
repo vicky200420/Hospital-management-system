@@ -200,6 +200,8 @@ def patient_profile(request):
                 patient.blood_group = blood_group
             patient.address = request.POST.get("address", patient.address).strip()
             patient.emergency_contact = request.POST.get("emergency_contact", patient.emergency_contact).strip()[:15]
+            if request.FILES.get("photo"):
+                patient.photo = request.FILES["photo"]
             patient.save()
 
         messages.success(request, "Your profile has been updated successfully.")
