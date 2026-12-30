@@ -1,54 +1,116 @@
-{% extends 'base.html' %}
-{% block title %}My Patients - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}My Patients | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='patients' sidebar_role='DOCTOR' %}{% endblock %}
+{% block dash_heading %}My Patients{% endblock %}
+{% block dash_subheading %}Patients who have booked consultations with you, with contact and visit details.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#doctor-patients-card" data-export-name="my-patients.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'doctor_appointments' %}" class="btn btn-primary btn-sm"><i class="fas fa-calendar-check" aria-hidden="true"></i> All Appointments</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-users"></i> My Patients</h1>
+{% block dash_content %}
+<div class="stats-grid cols-3 mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-users" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Unique Patients</div>
+            <div class="stat-value" data-count="{{ patients_count|default:0 }}">{{ patients_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-success">
+        <span class="icon-box icon-success"><i class="fas fa-notes-medical" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Consultation Records</div>
+            <div class="stat-value" data-count="{{ appointments|length }}">{{ appointments|length }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-warning">
+        <span class="icon-box icon-warning"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" data-count="{{ pending_count|default:0 }}">{{ pending_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="doctor-patients-card" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-address-book" aria-hidden="true"></i> Patient Directory</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="filter-pills">
+                <button type="button" class="filter-pill active" data-status-filter="all">All</button>
+                <button type="button" class="filter-pill" data-status-filter="Pending">Pending</button>
+                <button type="button" class="filter-pill" data-status-filter="Approved">Approved</button>
+                <button type="button" class="filter-pill" data-status-filter="Completed">Completed</button>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search name, email, blood group..." data-table-search aria-label="Search patients">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>Patient Name</th>
-                    <th>Email</th>
-                    <th>Appointment Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
+                    <th class="sortable">Patient</th>
+                    <th>Contact</th>
+                    <th class="sortable">Gender</th>
+                    <th class="sortable">Blood Group</th>
+                    <th class="sortable">Last Visit</th>
+                    <th class="sortable">Status</th>
+                    <th class="no-export">Action</th>
                 </tr>
             </thead>
             <tbody>
                 {% for appointment in appointments %}
-                <tr>
-                    <td><strong>{{ appointment.patient.user.get_full_name }}</strong></td>
-                    <td>{{ appointment.patient.user.email }}</td>
-                    <td>{{ appointment.appointment_date }}</td>
-                    <td>{{ appointment.appointment_time }}</td>
-                    <td>
-                        {% if appointment.status == "Pending" %}
-                        <span class="badge badge-pending">Pending</span>
-                        {% elif appointment.status == "Approved" %}
-                        <span class="badge badge-approved">Approved</span>
-                        {% elif appointment.status == "Completed" %}
-                        <span class="badge badge-completed">Completed</span>
-                        {% elif appointment.status == "Cancelled" %}
-                        <span class="badge badge-cancelled">Cancelled</span>
-                        {% else %}
-                        {{ appointment.status }}
-                        {% endif %}
-                    </td>
-                </tr>
+                    <tr data-status="{{ appointment.status }}">
+                        <td>
+                            <div class="cell-person">
+                                <span class="cell-avatar">{% with fn=appointment.patient.user.first_name|default:appointment.patient.user.username %}{{ fn|first|upper }}{% endwith %}</span>
+                                <div>
+                                    <div class="cell-main">{{ appointment.patient.user.get_full_name|default:appointment.patient.user.username }}</div>
+                                    <div class="cell-sub">@{{ appointment.patient.user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-main fs-sm">{{ appointment.patient.user.email|default:"-" }}</div>
+                            <div class="cell-sub">{{ appointment.patient.user.phone|default:"No phone" }}</div>
+                        </td>
+                        <td>{{ appointment.patient.gender|default:"-" }}</td>
+                        <td>
+                            {% if appointment.patient.blood_group %}
+                                <span class="chip"><i class="fas fa-droplet text-danger" aria-hidden="true"></i> {{ appointment.patient.blood_group }}</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="cell-main">{{ appointment.appointment_date|date:"d M Y" }}</div>
+                            <div class="cell-sub">{{ appointment.appointment_time|time:"g:i A" }}</div>
+                        </td>
+                        <td><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span></td>
+                        <td><a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-outline btn-sm">Details</a></td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="5" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-users"></i> No patients found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                                <h3>No patients yet</h3>
+                                <p>Once patients book appointments with you, their records will be listed here.</p>
+                                <a href="{% url 'manage_time_slots' %}" class="btn btn-primary btn-sm mt-3"><i class="fas fa-clock" aria-hidden="true"></i> Configure Time Slots</a>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-
 {% endblock %}

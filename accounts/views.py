@@ -3,7 +3,7 @@ from .forms import (PatientRegistrationForm, DoctorRegistrationForm,)
 from django.contrib.auth import authenticate, login, logout
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.csrf import ensure_csrf_cookie
 from accounts.models import User
 from hospital.models import Patient
@@ -161,9 +161,6 @@ def doctor_register(request):
 
 @ensure_csrf_cookie
 def user_login(request):
-    print("Request method:", request.method)
-    print("POST data:", request.POST)
-
     if request.method == "POST":
 
         username = request.POST.get("username")
@@ -178,6 +175,14 @@ def user_login(request):
         if user is not None:
 
             login(request, user)
+
+            next_url = request.POST.get("next") or request.GET.get("next")
+            if next_url and url_has_allowed_host_and_scheme(
+                next_url,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(next_url)
 
             if user.role == "ADMIN":
                 return redirect("admin_dashboard")

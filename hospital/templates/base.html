@@ -3,368 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="HealthCare HMS - Modern Hospital Management System">
-    <meta name="theme-color" content="#4f46e5">
-    <title>{% block title %}HealthCare HMS{% endblock %}</title>
+    <meta name="description" content="HospitalCare - Exceptional healthcare with expert doctors, advanced medical facilities and compassionate care.">
+    <meta name="theme-color" content="#06182B">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306182B'/%3E%3Cpath d='M12.5 5h7v7.5H27v7h-7.5V27h-7v-7.5H5v-7h7.5z' fill='%2300D5E8'/%3E%3C/svg%3E">
     {% load static %}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=6">
+    <script>document.documentElement.classList.add('js');</script>
+    <title>{% block title %}HospitalCare | Care Beyond Limits{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'css/pages.css' %}?v=2">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 
 <header class="site-header" role="banner">
     <nav class="navbar" role="navigation" aria-label="Main navigation">
-        <a href="{% url 'home' %}" class="logo" aria-label="HealthCare HMS Home">
-            <span class="logo-icon">
-                <i class="fas fa-hospital"></i>
+        <a href="{% url 'home' %}" class="brand-logo" aria-label="HospitalCare Home">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false">
+                    <path d="M12 4.5C12 3.67 12.67 3 13.5 3h5c.83 0 1.5.67 1.5 1.5V11h6.5c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5H20v6.5c0 .83-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5V19H5.5C4.67 19 4 18.33 4 17.5v-5C4 11.67 4.67 11 5.5 11H12V4.5z" fill="currentColor"/>
+                </svg>
             </span>
-            HealthCare
+            <span class="brand-text">
+                <span class="brand-name">Hospital<span class="brand-care">Care</span></span>
+                <span class="brand-tagline">Health &bull; Hope &bull; Better Tomorrow</span>
+            </span>
         </a>
-        <button class="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
-            <i class="fas fa-bars"></i>
-        </button>
-        <ul class="nav-links" role="menubar">
-            <li role="none"><a href="{% url 'home' %}" role="menuitem"><i class="fas fa-home"></i> Home</a></li>
-            <li role="none"><a href="{% url 'hospital_list' %}" role="menuitem"><i class="fas fa-building"></i> Hospitals</a></li>
-            <li role="none"><a href="{% url 'department_list' %}" role="menuitem"><i class="fas fa-layer-group"></i> Departments</a></li>
-            <li role="none"><a href="{% url 'doctor_list' %}" role="menuitem"><i class="fas fa-user-md"></i> Doctors</a></li>
-            <li role="none"><a href="{% url 'about' %}" role="menuitem"><i class="fas fa-info-circle"></i> About</a></li>
-            <li role="none"><a href="{% url 'contact' %}" role="menuitem"><i class="fas fa-envelope"></i> Contact</a></li>
-            {% if user.is_authenticated %}
-                {% if user.role == "PATIENT" %}
-                    <li role="none"><a href="{% url 'patient_dashboard' %}" role="menuitem"><i class="fas fa-columns"></i> Dashboard</a></li>
-                {% elif user.role == "DOCTOR" %}
-                    <li role="none"><a href="{% url 'doctor_dashboard' %}" role="menuitem"><i class="fas fa-columns"></i> Dashboard</a></li>
-                {% elif user.role == "ADMIN" %}
-                    <li role="none"><a href="{% url 'admin_dashboard' %}" role="menuitem"><i class="fas fa-columns"></i> Dashboard</a></li>
+
+        <div class="site-nav" id="primary-navigation">
+            <ul class="nav-links">
+                <li class="nav-item">
+                    <a href="{% url 'home' %}" class="nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'about' %}" class="nav-link{% if request.resolver_match.url_name == 'about' %} active{% endif %}">About</a>
+                </li>
+                <li class="nav-item nav-has-dropdown{% if request.resolver_match.url_name == 'department_list' or request.resolver_match.url_name == 'department_detail' or request.resolver_match.url_name == 'hospital_list' or request.resolver_match.url_name == 'hospital_detail' %} active{% endif %}">
+                    <button type="button" class="nav-link nav-dropdown-toggle" aria-expanded="false" aria-controls="departments-menu">
+                        <span>Departments</span>
+                        <i class="fas fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                    </button>
+                    <div class="dropdown-menu" id="departments-menu">
+                        <a href="{% url 'department_list' %}" class="nav-dropdown-link">
+                            <span class="nav-dropdown-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                            <span class="nav-dropdown-copy">
+                                <strong>All Departments</strong>
+                                <small>Explore medical specialities</small>
+                            </span>
+                        </a>
+                        <a href="{% url 'hospital_list' %}" class="nav-dropdown-link">
+                            <span class="nav-dropdown-icon"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+                            <span class="nav-dropdown-copy">
+                                <strong>Our Hospitals</strong>
+                                <small>Find a hospital near you</small>
+                            </span>
+                        </a>
+                        <a href="{% url 'doctor_list' %}" class="nav-dropdown-link">
+                            <span class="nav-dropdown-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+                            <span class="nav-dropdown-copy">
+                                <strong>Our Doctors</strong>
+                                <small>Find a specialist for your care</small>
+                            </span>
+                        </a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'doctor_list' %}" class="nav-link{% if request.resolver_match.url_name == 'doctor_list' or request.resolver_match.url_name == 'doctor_detail' %} active{% endif %}">Doctors</a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'contact' %}" class="nav-link{% if request.resolver_match.url_name == 'contact' %} active{% endif %}">Contact</a>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <div class="menu-wrap">
+                        <button type="button" class="icon-trigger menu-trigger" data-dropdown-toggle aria-expanded="false" aria-label="Notifications">
+                            <i class="fas fa-bell" aria-hidden="true"></i>
+                            {% if nav_notif_count %}<span class="notif-dot" aria-hidden="true"></span>{% endif %}
+                        </button>
+                        <div class="dropdown-menu notif-menu">
+                            <div class="dropdown-menu-header">
+                                <h4>Notifications</h4>
+                                <p>{% if nav_notif_count %}{{ nav_notif_count }} pending appointment{{ nav_notif_count|pluralize }}{% else %}You're all caught up{% endif %}</p>
+                            </div>
+                            {% for item in nav_notifications %}
+                                <a href="{{ item.url }}" class="notif-item">
+                                    <span class="icon-box icon-cyan notif-icon-sm"><i class="fas {{ item.icon }}" aria-hidden="true"></i></span>
+                                    <span class="notif-copy">
+                                        <span class="notif-item-text">{{ item.text }}</span>
+                                        <span class="notif-item-sub">{{ item.sub }}</span>
+                                    </span>
+                                </a>
+                            {% empty %}
+                                <div class="empty-state-sm notif-empty">
+                                    <i class="fas fa-bell-slash" aria-hidden="true"></i>
+                                    <p>No recent notifications</p>
+                                </div>
+                            {% endfor %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{{ nav_notif_fallback_url }}" class="dropdown-item notif-view-all">
+                                <span>View Appointments</span>
+                                <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="menu-wrap">
+                        <button type="button" class="profile-trigger" data-dropdown-toggle aria-expanded="false" aria-label="Account menu">
+                            <span class="avatar">{{ user.first_name|default:user.username|first|upper }}{{ user.last_name|first|upper }}</span>
+                            <span class="profile-name">{{ user.get_full_name|default:user.username }}</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <div class="dropdown-menu-header">
+                                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                                <p>{% if user.role == 'ADMIN' %}Administrator{% elif user.role == 'DOCTOR' %}Doctor{% else %}Patient{% endif %}</p>
+                            </div>
+                            {% if user.role == 'ADMIN' %}
+                                <a href="{% url 'admin_dashboard' %}" class="dropdown-item"><i class="fas fa-gauge-high" aria-hidden="true"></i> Admin Dashboard</a>
+                                <a href="{% url 'appointment_list' %}" class="dropdown-item"><i class="fas fa-calendar-check" aria-hidden="true"></i> Appointments</a>
+                                <a href="{% url 'reports' %}" class="dropdown-item"><i class="fas fa-chart-line" aria-hidden="true"></i> Reports &amp; Analytics</a>
+                            {% elif user.role == 'DOCTOR' %}
+                                <a href="{% url 'doctor_dashboard' %}" class="dropdown-item"><i class="fas fa-gauge-high" aria-hidden="true"></i> My Dashboard</a>
+                                <a href="{% url 'doctor_profile' %}" class="dropdown-item"><i class="fas fa-user-doctor" aria-hidden="true"></i> My Profile</a>
+                                <a href="{% url 'doctor_appointments' %}" class="dropdown-item"><i class="fas fa-calendar-check" aria-hidden="true"></i> My Appointments</a>
+                                <a href="{% url 'manage_time_slots' %}" class="dropdown-item"><i class="fas fa-clock" aria-hidden="true"></i> Time Slots</a>
+                            {% else %}
+                                <a href="{% url 'patient_dashboard' %}" class="dropdown-item"><i class="fas fa-gauge-high" aria-hidden="true"></i> My Dashboard</a>
+                                <a href="{% url 'patient_profile' %}" class="dropdown-item"><i class="fas fa-user" aria-hidden="true"></i> My Profile</a>
+                                <a href="{% url 'my_appointments' %}" class="dropdown-item"><i class="fas fa-calendar-check" aria-hidden="true"></i> My Appointments</a>
+                            {% endif %}
+                            <div class="dropdown-divider"></div>
+                            <a href="{% url 'logout' %}" class="dropdown-item danger"><i class="fas fa-right-from-bracket" aria-hidden="true"></i> Logout</a>
+                        </div>
+                    </div>
+
+                    {% if user.role == 'ADMIN' %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-auth-link nav-mobile-only">Admin Dashboard</a>
+                        <a href="{% url 'appointment_list' %}" class="nav-auth-link nav-mobile-only">Appointments</a>
+                        <a href="{% url 'reports' %}" class="nav-auth-link nav-mobile-only">Reports</a>
+                    {% elif user.role == 'DOCTOR' %}
+                        <a href="{% url 'doctor_dashboard' %}" class="nav-auth-link nav-mobile-only">My Dashboard</a>
+                        <a href="{% url 'doctor_appointments' %}" class="nav-auth-link nav-mobile-only">Appointments</a>
+                        <a href="{% url 'doctor_profile' %}" class="nav-auth-link nav-mobile-only">My Profile</a>
+                    {% else %}
+                        <a href="{% url 'patient_dashboard' %}" class="nav-auth-link nav-mobile-only">My Dashboard</a>
+                        <a href="{% url 'my_appointments' %}" class="nav-auth-link nav-mobile-only">My Appointments</a>
+                        <a href="{% url 'patient_profile' %}" class="nav-auth-link nav-mobile-only">My Profile</a>
+                    {% endif %}
+                    <a href="{% url 'logout' %}" class="nav-auth-link nav-mobile-only">Logout</a>
+                    <a href="{% url 'hospital_list' %}" class="nav-book-btn">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        <span>Book Appointment</span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-auth-link{% if request.resolver_match.url_name == 'login' %} text-accent{% endif %}">Login</a>
+                    <a href="{% url 'patient_register' %}" class="nav-auth-link nav-register-link">Register</a>
+                    <a href="{% url 'hospital_list' %}" class="nav-book-btn">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                        <span>Book Appointment</span>
+                    </a>
                 {% endif %}
-                <li role="none"><a href="{% url 'logout' %}" class="nav-cta" role="menuitem"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
-            {% else %}
-                <li role="none"><a href="{% url 'login' %}" role="menuitem"><i class="fas fa-sign-in-alt"></i> Login</a></li>
-                <li role="none"><a href="{% url 'patient_register' %}" class="nav-cta" role="menuitem"><i class="fas fa-user-plus"></i> Register</a></li>
-            {% endif %}
-        </ul>
+            </div>
+        </div>
+
+        <button class="nav-toggle" type="button" aria-label="Open navigation menu" aria-controls="primary-navigation" aria-expanded="false">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+        </button>
     </nav>
 </header>
 
-<main class="page-wrapper" role="main">
-    <div class="container">
-        {% if messages %}
-            {% for message in messages %}
-                <div class="alert alert-{{ message.tags }} animate-in visible">
-                    <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
-        {% block content %}
-        {% endblock %}
-    </div>
+<div class="toast-stack" aria-live="polite">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }}" role="alert">
+                <span class="alert-icon" aria-hidden="true">
+                    <i class="fas fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' %}circle-exclamation{% elif message.tags == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %}"></i>
+                </span>
+                <div class="alert-body">{{ message }}</div>
+                <button type="button" class="alert-close" aria-label="Close message"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<main id="main-content" class="page-wrapper {% block main_class %}{% endblock %}" role="main">
+    {% block page_content %}
+        <div class="container page-container">
+            {% block content %}{% endblock %}
+        </div>
+    {% endblock %}
 </main>
 
 <footer class="site-footer" role="contentinfo">
     <div class="container">
         <div class="footer-grid">
-            <div class="footer-col">
-                <h4><i class="fas fa-hospital"></i> HealthCare HMS</h4>
-                <p>Committed to providing quality healthcare with experienced doctors, modern facilities, and compassionate care. Your health is our priority.</p>
+            <div class="footer-col footer-brand">
+                <a href="{% url 'home' %}" class="brand-logo">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" focusable="false">
+                            <path d="M12 4.5C12 3.67 12.67 3 13.5 3h5c.83 0 1.5.67 1.5 1.5V11h6.5c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5H20v6.5c0 .83-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5V19H5.5C4.67 19 4 18.33 4 17.5v-5C4 11.67 4.67 11 5.5 11H12V4.5z" fill="currentColor"/>
+                        </svg>
+                    </span>
+                    <span class="brand-text">
+                        <span class="brand-name">Hospital<span class="brand-care">Care</span></span>
+                        <span class="brand-tagline">Health &bull; Hope &bull; Better Tomorrow</span>
+                    </span>
+                </a>
+                <p>Exceptional healthcare with expert doctors, modern facilities, and compassionate care. Your health is our priority.</p>
+                <div class="footer-badges">
+                    <span>24/7 Emergency</span>
+                    <span>NABL Standard Care</span>
+                    <span>Online Booking</span>
+                </div>
             </div>
             <div class="footer-col">
-                <h4>Quick Links</h4>
+                <h4>Explore</h4>
                 <ul>
                     <li><a href="{% url 'home' %}">Home</a></li>
                     <li><a href="{% url 'about' %}">About Us</a></li>
-                    <li><a href="{% url 'contact' %}">Contact</a></li>
+                    <li><a href="{% url 'department_list' %}">Departments</a></li>
                     <li><a href="{% url 'doctor_list' %}">Our Doctors</a></li>
+                    <li><a href="{% url 'hospital_list' %}">Our Hospitals</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>For Patients</h4>
+                <h4>For Patients &amp; Doctors</h4>
                 <ul>
-                    <li><a href="{% url 'patient_register' %}">Register</a></li>
-                    <li><a href="{% url 'login' %}">Login</a></li>
-                    <li><a href="{% url 'hospital_list' %}">Book Appointment</a></li>
+                    <li><a href="{% url 'patient_register' %}">Patient Registration</a></li>
+                    <li><a href="{% url 'doctor_register' %}">Doctor Registration</a></li>
+                    <li><a href="{% url 'login' %}">Sign In</a></li>
+                    <li><a href="{% url 'my_appointments' %}">My Appointments</a></li>
+                    <li><a href="{% url 'contact' %}">Contact Us</a></li>
                 </ul>
             </div>
             <div class="footer-col">
-                <h4>Contact</h4>
+                <h4>Get in Touch</h4>
                 <ul>
-                    <li><i class="fas fa-map-marker-alt"></i> Chennai, Tamil Nadu</li>
-                    <li><i class="fas fa-phone"></i> +91 9876543210</li>
-                    <li><i class="fas fa-envelope"></i> info@healthcare.com</li>
+                    <li><i class="fas fa-location-dot" aria-hidden="true"></i> Chennai, Tamil Nadu</li>
+                    <li><i class="fas fa-phone" aria-hidden="true"></i> <a href="tel:+919876543210">+91 9876543210</a></li>
+                    <li><i class="fas fa-envelope" aria-hidden="true"></i> info@healthcare.com</li>
+                    <li><i class="fas fa-clock" aria-hidden="true"></i> Emergency: Open 24/7</li>
                 </ul>
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2026 HealthCare Hospital Management System. All rights reserved.</p>
+            <p>&copy; {% now "Y" %} HospitalCare Hospital Management System. All rights reserved.</p>
+            <p class="fs-sm">Care Beyond Limits</p>
         </div>
     </div>
 </footer>
 
-<script>
-(function() {
-  // Mobile nav toggle
-  var toggle = document.querySelector('.nav-toggle');
-  var nav = document.querySelector('.nav-links');
-  if (toggle && nav) {
-    toggle.addEventListener('click', function() {
-      var open = nav.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', open);
-      toggle.innerHTML = open
-        ? '<i class="fas fa-times"></i>'
-        : '<i class="fas fa-bars"></i>';
-    });
-    document.addEventListener('click', function(e) {
-      if (!toggle.contains(e.target) && !nav.contains(e.target)) {
-        nav.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = '<i class="fas fa-bars"></i>';
-      }
-    });
-  }
-
-  // Scroll-triggered animations
-  if ('IntersectionObserver' in window) {
-    var targets = document.querySelectorAll('.animate-in');
-    var observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    targets.forEach(function(el) { observer.observe(el); });
-  } else {
-    document.querySelectorAll('.animate-in').forEach(function(el) {
-      el.classList.add('visible');
-    });
-  }
-
-  // Active nav link highlighting
-  var path = window.location.pathname;
-  document.querySelectorAll('.nav-links a').forEach(function(a) {
-    if (a.getAttribute('href') === path) {
-      a.classList.add('active');
-    }
-  });
-
-  // Dark mode toggle
-  var dmToggle = document.querySelector('.dark-mode-toggle');
-  if (dmToggle) {
-    dmToggle.addEventListener('click', function() {
-      document.body.classList.toggle('dark');
-      var icon = dmToggle.querySelector('i');
-      if (icon) {
-        icon.className = document.body.classList.contains('dark')
-          ? 'fas fa-sun'
-          : 'fas fa-moon';
-      }
-    });
-  }
-
-  // Initialize Lucide icons
-  if (typeof lucide !== 'undefined') {
-    lucide.createIcons();
-  }
-
-  // Dashboard sidebar toggle
-  var sidebarToggle = document.querySelector('.sidebar-toggle');
-  var sidebar = document.querySelector('.dashboard-sidebar');
-  var sidebarOverlay = document.querySelector('.sidebar-overlay');
-  if (sidebarToggle && sidebar) {
-    sidebarToggle.addEventListener('click', function() {
-      sidebar.classList.toggle('collapsed');
-    });
-  }
-  if (sidebarOverlay && sidebar) {
-    sidebarOverlay.addEventListener('click', function() {
-      sidebar.classList.remove('open');
-      sidebarOverlay.classList.remove('active');
-    });
-  }
-  var sidebarMobileToggle = document.querySelector('.sidebar-mobile-toggle');
-  if (sidebarMobileToggle && sidebar && sidebarOverlay) {
-    sidebarMobileToggle.addEventListener('click', function() {
-      sidebar.classList.toggle('open');
-      sidebarOverlay.classList.toggle('active');
-    });
-  }
-
-  // Dropdown toggles
-  document.querySelectorAll('.dropdown-toggle').forEach(function(dd) {
-    dd.addEventListener('click', function(e) {
-      e.stopPropagation();
-      var menu = dd.nextElementSibling;
-      if (menu && menu.classList.contains('dropdown-menu')) {
-        menu.classList.toggle('show');
-      }
-    });
-  });
-  document.addEventListener('click', function() {
-    document.querySelectorAll('.dropdown-menu.show').forEach(function(m) {
-      m.classList.remove('show');
-    });
-  });
-
-  // Modal toggles
-  document.querySelectorAll('[data-modal]').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var id = this.getAttribute('data-modal');
-      var modal = document.getElementById(id);
-      if (modal) {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-      }
-    });
-  });
-  document.querySelectorAll('.modal-overlay, .modal-close').forEach(function(el) {
-    el.addEventListener('click', function() {
-      var modal = this.closest('.modal-overlay');
-      if (modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = '';
-      }
-    });
-  });
-  document.querySelectorAll('.modal').forEach(function(m) {
-    m.addEventListener('click', function(e) { e.stopPropagation(); });
-  });
-
-  // Table sort
-  document.querySelectorAll('.sortable').forEach(function(th) {
-    th.addEventListener('click', function() {
-      var table = this.closest('table');
-      if (!table) return;
-      var index = Array.from(this.parentNode.children).indexOf(this);
-      var tbody = table.querySelector('tbody');
-      var rows = Array.from(tbody.querySelectorAll('tr'));
-      var dir = this.classList.contains('asc') ? -1 : 1;
-      rows.sort(function(a, b) {
-        var aVal = (a.children[index] || {}).textContent || '';
-        var bVal = (b.children[index] || {}).textContent || '';
-        return aVal.localeCompare(bVal) * dir;
-      });
-      rows.forEach(function(r) { tbody.appendChild(r); });
-      this.classList.toggle('asc');
-      this.classList.toggle('desc');
-    });
-  });
-
-  // Pagination
-  document.querySelectorAll('.pagination-btn').forEach(function(btn) {
-    if (!btn.classList.contains('active')) {
-      btn.addEventListener('click', function() {
-        var parent = this.closest('.table-pagination');
-        if (parent) {
-          parent.querySelectorAll('.pagination-btn').forEach(function(b) {
-            b.classList.remove('active');
-          });
-        }
-        this.classList.add('active');
-      });
-    }
-  });
-
-  // Dashboard search
-  var searchInputs = document.querySelectorAll('.search-wrapper input[type="text"]');
-  searchInputs.forEach(function(input) {
-    input.addEventListener('input', function() {
-      var query = this.value.toLowerCase().trim();
-      var wrapper = this.closest('.dashboard-main, .page-wrapper, body');
-
-      if (!wrapper) return;
-
-      // Search tables
-      wrapper.querySelectorAll('table').forEach(function(table) {
-        var rows = table.querySelectorAll('tbody tr');
-        var visibleCount = 0;
-        rows.forEach(function(row) {
-          if (row.querySelector('.empty-state-sm')) return;
-          var text = row.textContent.toLowerCase();
-          var match = !query || text.indexOf(query) !== -1;
-          row.style.display = match ? '' : 'none';
-          if (match) visibleCount++;
-        });
-
-        // Show/hide empty state for tables
-        var emptyRow = table.querySelector('tbody tr td .empty-state-sm');
-        if (emptyRow) {
-          var parentRow = emptyRow.closest('tr');
-          if (parentRow) {
-            parentRow.style.display = (visibleCount === 0 && query) ? '' : 'none';
-          }
-        }
-
-        // Create/show "no results" row if needed
-        var noResult = table.querySelector('.search-no-results');
-        if (query && visibleCount === 0) {
-          if (!noResult) {
-            noResult = document.createElement('tr');
-            noResult.className = 'search-no-results';
-            noResult.innerHTML = '<td colspan="10"><div class="empty-state-sm"><i class="fas fa-search"></i><h4>No results found</h4><p>No items match your search for "' + query + '"</p></div></td>';
-            table.querySelector('tbody').appendChild(noResult);
-          }
-          noResult.style.display = '';
-        } else if (noResult) {
-          noResult.style.display = 'none';
-        }
-      });
-
-      // Search appointment cards
-      wrapper.querySelectorAll('.appointment-card').forEach(function(card) {
-        var text = card.textContent.toLowerCase();
-        card.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search schedule items
-      wrapper.querySelectorAll('.schedule-item').forEach(function(item) {
-        var text = item.textContent.toLowerCase();
-        item.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search patient info cards
-      wrapper.querySelectorAll('.patient-info-card').forEach(function(card) {
-        var text = card.textContent.toLowerCase();
-        card.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search favorite doctor cards
-      wrapper.querySelectorAll('.fav-doctor-card').forEach(function(card) {
-        var text = card.textContent.toLowerCase();
-        card.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search activity feed items
-      wrapper.querySelectorAll('.activity-item').forEach(function(item) {
-        var text = item.textContent.toLowerCase();
-        item.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search management cards
-      wrapper.querySelectorAll('.mgmt-card').forEach(function(card) {
-        var text = card.textContent.toLowerCase();
-        card.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search sidebar items
-      wrapper.querySelectorAll('.sidebar-item').forEach(function(item) {
-        if (item.closest('.sidebar-header')) return;
-        var text = item.textContent.toLowerCase();
-        item.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-
-      // Search stats cards
-      wrapper.querySelectorAll('.stats-card').forEach(function(card) {
-        var text = card.textContent.toLowerCase();
-        card.style.display = (!query || text.indexOf(query) !== -1) ? '' : 'none';
-      });
-    });
-  });
-})();
-</script>
+<script src="{% static 'js/app.js' %}?v=2"></script>
+{% block extra_js %}{% endblock %}
 </body>
 </html>

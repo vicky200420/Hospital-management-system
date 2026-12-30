@@ -1,30 +1,82 @@
 {% extends 'base.html' %}
-{% block title %}Departments - HealthCare HMS{% endblock %}
+{% block title %}Medical Departments | HospitalCare{% endblock %}
+
 {% block content %}
-
-<div class="page-header animate-in">
-    <h1>Hospital Departments</h1>
-    <p>Explore our specialized medical departments</p>
-</div>
-
-<div class="grid grid-auto animate-in animate-in-1">
-    {% for department in departments %}
-    <div class="feature-card">
-        <div class="feature-icon"><i class="fas fa-layer-group"></i></div>
-        <h3>{{ department.name }}</h3>
-        <p>{{ department.hospital.name }}</p>
-        <p style="font-size:0.9rem;margin-top:0.5rem;color:var(--text-muted);">{{ department.description|truncatewords:20 }}</p>
-        <a href="{% url 'department_detail' department.id %}" class="btn btn-primary btn-sm" style="margin-top:1rem;">
-            <i class="fas fa-user-md"></i> View Doctors
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+                <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+                <span class="current" aria-current="page">Departments</span>
+            </nav>
+            <h1>Medical Departments</h1>
+            <p>Browse our specialized departments and discover experienced doctors in each speciality.</p>
+        </div>
+        <a href="{% url 'doctor_list' %}" class="btn btn-outline">
+            <i class="fas fa-user-doctor" aria-hidden="true"></i> Find a Doctor
         </a>
     </div>
-    {% empty %}
-    <div class="empty-state" style="grid-column:1/-1;">
-        <div class="empty-icon"><i class="fas fa-layer-group"></i></div>
-        <h3>No Departments Available</h3>
-        <p>Departments will be listed here once added.</p>
-    </div>
-    {% endfor %}
-</div>
+</section>
 
+{% if departments %}
+    <div class="filter-card">
+        <div class="search-bar">
+            <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" placeholder="Search departments by name, speciality or hospital..." data-grid-search="#department-grid" aria-label="Search departments">
+        </div>
+        <div class="filter-count"><strong data-filter-count>{{ department_count }}</strong> departments</div>
+    </div>
+
+    <div class="grid grid-3" id="department-grid">
+        {% for department in departments %}
+            <article class="feature-card card-hover reveal filter-item">
+                <div class="feature-icon">
+                    {% with dname=department.name|lower %}
+                        {% if 'cardio' in dname or 'heart' in dname %}
+                            <i class="fas fa-heart-pulse" aria-hidden="true"></i>
+                        {% elif 'neuro' in dname or 'brain' in dname %}
+                            <i class="fas fa-brain" aria-hidden="true"></i>
+                        {% elif 'ortho' in dname or 'bone' in dname %}
+                            <i class="fas fa-bone" aria-hidden="true"></i>
+                        {% elif 'pedi' in dname or 'child' in dname %}
+                            <i class="fas fa-child" aria-hidden="true"></i>
+                        {% elif 'derma' in dname or 'skin' in dname %}
+                            <i class="fas fa-hand-sparkles" aria-hidden="true"></i>
+                        {% elif 'ent' in dname %}
+                            <i class="fas fa-ear-listen" aria-hidden="true"></i>
+                        {% elif 'gyn' in dname %}
+                            <i class="fas fa-venus" aria-hidden="true"></i>
+                        {% elif 'emerg' in dname %}
+                            <i class="fas fa-truck-medical" aria-hidden="true"></i>
+                        {% else %}
+                            <i class="fas fa-stethoscope" aria-hidden="true"></i>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+                <div class="chip-list mb-3">
+                    <span class="chip"><i class="fas fa-hospital" aria-hidden="true"></i> {{ department.hospital.name }}</span>
+                </div>
+                <h3><a href="{% url 'department_detail' department.id %}">{{ department.name }}</a></h3>
+                <p>{{ department.description|default:"Comprehensive consultation, diagnostics and treatment from experienced specialists."|truncatechars:135 }}</p>
+                <div class="doctor-facts w-100">
+                    <span><i class="fas fa-user-doctor text-accent" aria-hidden="true"></i> {{ department.doctors.count }} doctor{{ department.doctors.count|pluralize }}</span>
+                    <a href="{% url 'department_detail' department.id %}" class="link-more mb-0">View <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    <div class="empty-state" data-grid-empty style="display:none;">
+        <div class="empty-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+        <h3>No matching departments</h3>
+        <p>Try searching for another speciality or hospital name.</p>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></div>
+        <h3>No departments listed yet</h3>
+        <p>Medical departments will be listed here soon.</p>
+    </div>
+{% endif %}
 {% endblock %}

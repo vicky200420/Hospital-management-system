@@ -1,56 +1,107 @@
-{% extends 'base.html' %}
-{% block title %}Book Appointment - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Book Appointment | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='book' sidebar_role='PATIENT' %}{% endblock %}
+{% block dash_heading %}Book an Appointment{% endblock %}
+{% block dash_subheading %}Schedule your consultation with Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}.{% endblock %}
+{% block dash_actions %}
+    <a href="{% url 'my_appointments' %}" class="btn btn-outline btn-sm">My Appointments</a>
+{% endblock %}
 
-<div class="page-header animate-in">
-    <h1>Book Appointment</h1>
-</div>
-
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} animate-in">
-            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
-            {{ message }}
+{% block dash_content %}
+<div class="split-2-1">
+    <div class="form-card">
+        <div class="card-header">
+            <h2><i class="fas fa-calendar-plus" aria-hidden="true"></i> Appointment Details</h2>
         </div>
-    {% endfor %}
-{% endif %}
 
-<div class="form-card animate-in animate-in-1">
-    <div style="background:var(--primary-50);border-radius:var(--radius-sm);padding:1.25rem;margin-bottom:1.5rem;">
-        <div style="display:flex;gap:0.75rem;align-items:center;margin-bottom:0.75rem;">
-            <div class="avatar" style="width:44px;height:44px;"><i class="fas fa-user-md"></i></div>
-            <div>
-                <strong style="font-size:1.05rem;">Dr. {{ doctor.user.get_full_name }}</strong>
-                <div style="font-size:0.85rem;color:var(--text-muted);">{{ doctor.specialization }}</div>
+        {% if form.non_field_errors %}
+            <div class="form-errors">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'book_appointment' doctor.id %}" data-submit-loading>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="id_appointment_date"><i class="fas fa-calendar" aria-hidden="true"></i> Appointment Date</label>
+                {{ form.appointment_date }}
+                {{ form.appointment_date.errors }}
+                <span class="form-hint">Choose a date on one of the doctor's available weekdays listed on the right.</span>
             </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;font-size:0.9rem;color:var(--text-secondary);">
-            <span><i class="fas fa-building"></i> {{ doctor.hospital.name }}</span>
-            <span><i class="fas fa-layer-group"></i> {{ doctor.department.name }}</span>
-            <span><i class="fas fa-rupee-sign"></i> Fee: ₹{{ doctor.consultation_fee }}</span>
-        </div>
+
+            <div class="form-group">
+                <label for="id_appointment_time"><i class="fas fa-clock" aria-hidden="true"></i> Appointment Time</label>
+                {{ form.appointment_time }}
+                {{ form.appointment_time.errors }}
+                <span class="form-hint">Enter a time within a slot, or click a slot chip to fill date and time automatically.</span>
+            </div>
+
+            <div class="form-group">
+                <label for="id_reason"><i class="fas fa-notes-medical" aria-hidden="true"></i> Reason for Consultation</label>
+                {{ form.reason }}
+                {{ form.reason.errors }}
+            </div>
+
+            <div class="flex flex-wrap gap-3 mt-5">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check" aria-hidden="true"></i> Confirm Booking
+                </button>
+                <a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-outline">Doctor Profile</a>
+            </div>
+        </form>
     </div>
 
-    {% if available_slots %}
-        <div style="margin-bottom:1.5rem;">
-            <h3 style="margin-bottom:0.75rem;">Available Time Slots</h3>
-            <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-                {% for slot in available_slots %}
-                    <span style="background:var(--primary-50);color:var(--primary);padding:0.35rem 0.75rem;border-radius:var(--radius-sm);font-size:0.85rem;font-weight:600;">
-                        <i class="fas fa-calendar-day"></i> {{ slot.day_of_week }}: {{ slot.start_time|time:"H:i" }} - {{ slot.end_time|time:"H:i" }}
-                    </span>
-                {% endfor %}
+    <aside>
+        <div class="card mb-6">
+            <div class="booking-doctor-card" style="margin-bottom:0;">
+                <div class="cell-avatar" style="width:56px;height:56px;font-size:1.2rem;">
+                    {% if doctor.photo %}
+                        <img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.user.get_full_name }}" onerror="this.style.display='none';">
+                    {% else %}
+                        <i class="fas fa-user-doctor" aria-hidden="true"></i>
+                    {% endif %}
+                </div>
+                <div class="flex-1">
+                    <h3 style="margin:0;font-size:1.05rem;">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</h3>
+                    <p class="text-accent fw-600 fs-sm mb-0" style="margin:0;">{{ doctor.specialization }}</p>
+                    <p class="fs-xs text-muted" style="margin:0.25rem 0 0;">{{ doctor.hospital.name }} &bull; {{ doctor.department.name }}</p>
+                </div>
+            </div>
+            <div class="detail-list mt-3">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i> Consultation Fee</span>
+                    <span class="detail-value text-accent fw-700">&#8377;{{ doctor.consultation_fee }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-briefcase" aria-hidden="true"></i> Experience</span>
+                    <span class="detail-value">{{ doctor.experience }} years</span>
+                </div>
             </div>
         </div>
-    {% endif %}
 
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:1rem;">
-            <i class="fas fa-check-circle"></i> Confirm Appointment
-        </button>
-    </form>
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-clock" aria-hidden="true"></i> Available Time Slots</h3>
+            </div>
+            {% regroup available_slots by day_of_week as slots_by_day %}
+            {% for group in slots_by_day %}
+                <div class="mb-4">
+                    <div class="fs-xs fw-700 text-accent mb-2" style="letter-spacing:.08em;text-transform:uppercase;">{{ group.grouper }}</div>
+                    <div class="chip-list">
+                        {% for slot in group.list %}
+                            <button type="button" class="slot-chip" data-slot-day="{{ slot.day_of_week }}" data-slot-time="{{ slot.start_time|time:'H:i' }}" title="Select {{ slot.day_of_week }} at {{ slot.start_time|time:'g:i A' }}">
+                                <i class="fas fa-clock" aria-hidden="true"></i> {{ slot.start_time|time:"g:i A" }} &ndash; {{ slot.end_time|time:"g:i A" }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="empty-state-sm">
+                    <i class="fas fa-calendar-xmark" aria-hidden="true"></i>
+                    <h4>No time slots set</h4>
+                    <p>The doctor hasn't published weekly slots yet. You can still request a date and time below; it will be validated against available slots.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </aside>
 </div>
-
 {% endblock %}

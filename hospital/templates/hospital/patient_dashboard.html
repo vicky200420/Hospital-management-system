@@ -1,365 +1,190 @@
-{% extends 'base.html' %}
-{% load static %}
-{% block title %}Patient Dashboard - HealthCare HMS{% endblock %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Patient Dashboard | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='dashboard' sidebar_role='PATIENT' %}{% endblock %}
+{% block dash_heading %}Patient Dashboard{% endblock %}
+{% block dash_subheading %}Manage your appointments, find specialists and stay on top of your health.{% endblock %}
+{% block dash_actions %}
+    <a href="{% url 'my_appointments' %}" class="btn btn-outline btn-sm">Appointment History</a>
+    <a href="{% url 'hospital_list' %}" class="btn btn-primary btn-sm"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Book Appointment</a>
+{% endblock %}
 
-{% block content %}
-<div class="dashboard-layout">
-  <aside class="dashboard-sidebar" role="navigation" aria-label="Patient navigation">
-    <div class="sidebar-header">
-      <h4>My Menu</h4>
-      <button class="sidebar-toggle" aria-label="Toggle sidebar">
-        <i class="fas fa-chevron-left"></i>
-      </button>
+{% block dash_content %}
+<div class="welcome-banner">
+    <div class="welcome-banner-text">
+        <span class="upcoming-title mb-2"><i class="fas fa-heart-pulse" aria-hidden="true"></i> Your Health Journey</span>
+        <h2>Hello, {{ user.first_name|default:user.username }}!</h2>
+        <p>Welcome back to HospitalCare. Book consultations with top specialists, track approvals and manage your visits all in one place.</p>
     </div>
-    <nav class="sidebar-nav">
-      <div class="sidebar-section-title">Overview</div>
-      <a href="#" class="sidebar-item active">
-        <i class="fas fa-chart-pie"></i>
-        <span>Dashboard</span>
-      </a>
-
-      <div class="sidebar-section-title">Appointments</div>
-      <a href="{% url 'hospital_list' %}" class="sidebar-item">
-        <i class="fas fa-calendar-plus"></i>
-        <span>Book Appointment</span>
-      </a>
-      <a href="{% url 'my_appointments' %}" class="sidebar-item">
-        <i class="fas fa-calendar-alt"></i>
-        <span>My Appointments</span>
-        <span class="sidebar-badge">3</span>
-      </a>
-
-      <div class="sidebar-section-title">Profile</div>
-      <a href="{% url 'patient_profile' %}" class="sidebar-item">
-        <i class="fas fa-user-circle"></i>
-        <span>My Profile</span>
-      </a>
-      <a href="#" class="sidebar-item">
-        <i class="fas fa-cog"></i>
-        <span>Settings</span>
-      </a>
-    </nav>
-  </aside>
-
-  <div class="sidebar-overlay"></div>
-
-  <main class="dashboard-main">
-    <div class="dashboard-topbar">
-      <div class="topbar-left">
-        <button class="sidebar-mobile-toggle" aria-label="Open sidebar">
-          <i class="fas fa-bars"></i>
-        </button>
-        <h1>My Dashboard</h1>
-      </div>
-      <div class="topbar-right">
-        <div class="search-wrapper">
-          <i class="fas fa-search"></i>
-          <input type="text" placeholder="Search doctors, hospitals..." aria-label="Search">
-        </div>
-        <div class="dropdown">
-          <button class="notification-btn dropdown-toggle" aria-label="Notifications">
-            <i class="fas fa-bell"></i>
-            <span class="notification-dot"></span>
-          </button>
-          <div class="dropdown-menu">
-            <div class="dropdown-menu-header">
-              <h4>Notifications</h4>
-              <span>Mark all read</span>
-            </div>
-            <div class="notification-item unread">
-              <div class="notification-icon green"><i class="fas fa-check-circle"></i></div>
-              <div>
-                <div class="notification-text">Appointment <strong>#304</strong> confirmed with <strong>Dr. Sharma</strong></div>
-                <div class="notification-time">1 hour ago</div>
-              </div>
-            </div>
-            <div class="notification-item unread">
-              <div class="notification-icon blue"><i class="fas fa-calendar-reminder"></i></div>
-              <div>
-                <div class="notification-text">Reminder: Appointment tomorrow at <strong>10:30 AM</strong></div>
-                <div class="notification-time">3 hours ago</div>
-              </div>
-            </div>
-            <div class="dropdown-menu-footer">
-              <a href="#">View all notifications</a>
-            </div>
-          </div>
-        </div>
-        <div class="dropdown">
-          <button class="profile-btn dropdown-toggle" aria-label="Profile menu">
-            <div class="profile-avatar">{{ request.user.get_full_name|first|default:"P" }}</div>
-            <span class="profile-name">{{ request.user.get_full_name|default:request.user.username }}</span>
-            <i class="fas fa-chevron-down"></i>
-          </button>
-          <div class="dropdown-menu profile-dropdown-menu">
-            <div class="profile-dropdown-header">
-              <h4>{{ request.user.get_full_name|default:request.user.username }}</h4>
-              <p>Patient</p>
-            </div>
-            <a href="{% url 'patient_profile' %}" class="dropdown-item"><i class="fas fa-user-circle"></i> My Profile</a>
-            <a href="{% url 'my_appointments' %}" class="dropdown-item"><i class="fas fa-calendar-alt"></i> My Appointments</a>
-            <div class="dropdown-divider"></div>
-            <button class="dropdown-item dark-mode-toggle">
-              <i class="fas fa-moon"></i> Dark Mode
-            </button>
-            <div class="dropdown-divider"></div>
-            <a href="{% url 'logout' %}" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
-          </div>
-        </div>
-      </div>
+    <div class="welcome-banner-actions">
+        <a href="{% url 'doctor_list' %}" class="btn btn-outline"><i class="fas fa-user-doctor" aria-hidden="true"></i> Find a Doctor</a>
+        <a href="{% url 'hospital_list' %}" class="btn btn-primary"><i class="fas fa-calendar-check" aria-hidden="true"></i> Book Now</a>
     </div>
-
-    <div class="welcome-banner animate-in">
-      <div class="welcome-banner-content">
-        <div class="welcome-banner-text">
-          <h1>Hello, {{ request.user.get_full_name|default:request.user.username }}! 🏥</h1>
-          <p>Your next appointment is <strong>tomorrow at 10:30 AM</strong> with Dr. Sharma. Stay healthy!</p>
-        </div>
-        <div class="welcome-banner-actions">
-          <a href="{% url 'hospital_list' %}" class="btn"><i class="fas fa-calendar-plus"></i> Book Appointment</a>
-          <a href="{% url 'my_appointments' %}" class="btn"><i class="fas fa-eye"></i> My Appointments</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="stats-card-grid animate-in animate-in-1">
-      <div class="stats-card">
-        <div class="stats-card-icon blue"><i class="fas fa-calendar-day"></i></div>
-        <div class="stats-card-info">
-          <div class="stats-card-label">Upcoming Appointment</div>
-          <div class="stats-card-value" style="font-size:1.1rem;">Tomorrow</div>
-          <div class="stats-card-change" style="color:var(--text-muted);">10:30 AM</div>
-        </div>
-      </div>
-      <div class="stats-card">
-        <div class="stats-card-icon green"><i class="fas fa-check-circle"></i></div>
-        <div class="stats-card-info">
-          <div class="stats-card-label">Completed</div>
-          <div class="stats-card-value">6</div>
-          <div class="stats-card-change up">Total visits</div>
-        </div>
-      </div>
-      <div class="stats-card">
-        <div class="stats-card-icon purple"><i class="fas fa-user-md"></i></div>
-        <div class="stats-card-info">
-          <div class="stats-card-label">Available Doctors</div>
-          <div class="stats-card-value">24</div>
-          <div class="stats-card-change">Across 3 hospitals</div>
-        </div>
-      </div>
-      <div class="stats-card">
-        <div class="stats-card-icon orange"><i class="fas fa-building"></i></div>
-        <div class="stats-card-info">
-          <div class="stats-card-label">Nearby Hospitals</div>
-          <div class="stats-card-value">5</div>
-          <div class="stats-card-change">Within 5 km</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="split-grid animate-in animate-in-2">
-      <div>
-        <div class="section-divider">
-          <h2><i class="fas fa-calendar-alt"></i> My Appointments</h2>
-          <a href="{% url 'my_appointments' %}" class="section-link">View All →</a>
-        </div>
-
-        <div class="appointment-card" style="margin-bottom:var(--space-4);">
-          <div class="appointment-card-header">
-            <div class="appointment-avatar">DS</div>
-            <div class="appointment-body">
-              <h4>Dr. Deepak Sharma</h4>
-              <p>Cardiology • City Hospital</p>
-            </div>
-          </div>
-          <div class="appointment-meta">
-            <div class="appointment-meta-item"><i class="fas fa-calendar"></i> 25 Jul</div>
-            <div class="appointment-meta-item"><i class="fas fa-clock"></i> 10:30 AM</div>
-            <span class="badge badge-approved">Confirmed</span>
-          </div>
-          <div class="appointment-actions">
-            <button class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></button>
-            <button class="btn btn-sm btn-danger" data-modal="cancel-modal"><i class="fas fa-times"></i></button>
-          </div>
-        </div>
-
-        <div class="appointment-card" style="margin-bottom:var(--space-4);">
-          <div class="appointment-card-header">
-            <div class="appointment-avatar">PM</div>
-            <div class="appointment-body">
-              <h4>Dr. Priya Mehta</h4>
-              <p>General Medicine • Metro Hospital</p>
-            </div>
-          </div>
-          <div class="appointment-meta">
-            <div class="appointment-meta-item"><i class="fas fa-calendar"></i> 28 Jul</div>
-            <div class="appointment-meta-item"><i class="fas fa-clock"></i> 02:00 PM</div>
-            <span class="badge badge-pending">Pending</span>
-          </div>
-          <div class="appointment-actions">
-            <button class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></button>
-            <button class="btn btn-sm btn-danger" data-modal="cancel-modal"><i class="fas fa-times"></i></button>
-          </div>
-        </div>
-
-        <div class="appointment-card">
-          <div class="appointment-card-header">
-            <div class="appointment-avatar">VK</div>
-            <div class="appointment-body">
-              <h4>Dr. Vikram Kumar</h4>
-              <p>Orthopedics • Apollo Hospital</p>
-            </div>
-          </div>
-          <div class="appointment-meta">
-            <div class="appointment-meta-item"><i class="fas fa-calendar"></i> 02 Aug</div>
-            <div class="appointment-meta-item"><i class="fas fa-clock"></i> 11:00 AM</div>
-            <span class="badge badge-completed">Completed</span>
-          </div>
-          <div class="appointment-actions">
-            <button class="btn btn-sm btn-outline"><i class="fas fa-eye"></i></button>
-            <button class="btn btn-sm btn-success"><i class="fas fa-redo"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <div>
-        <div class="section-divider">
-          <h2><i class="fas fa-history"></i> Appointment Timeline</h2>
-        </div>
-        <div class="chart-card" style="margin-bottom:var(--space-5);">
-          <div class="chart-body" style="padding:var(--space-4);">
-            <div class="timeline">
-              <div class="timeline-item">
-                <div class="timeline-dot green"></div>
-                <div class="timeline-content">
-                  <div class="timeline-time">Today</div>
-                  <div class="timeline-title">Appointment Completed</div>
-                  <div class="timeline-text">Follow-up with Dr. Sharma - All reports normal</div>
-                </div>
-              </div>
-              <div class="timeline-item">
-                <div class="timeline-dot blue"></div>
-                <div class="timeline-content">
-                  <div class="timeline-time">20 Jul 2026</div>
-                  <div class="timeline-title">Blood Tests Done</div>
-                  <div class="timeline-text">Complete blood count and lipid profile at City Hospital</div>
-                </div>
-              </div>
-              <div class="timeline-item">
-                <div class="timeline-dot blue"></div>
-                <div class="timeline-content">
-                  <div class="timeline-time">15 Jul 2026</div>
-                  <div class="timeline-title">First Consultation</div>
-                  <div class="timeline-text">Initial checkup with Dr. Deepak Sharma - Cardiology</div>
-                </div>
-              </div>
-              <div class="timeline-item">
-                <div class="timeline-dot purple"></div>
-                <div class="timeline-content">
-                  <div class="timeline-time">10 Jul 2026</div>
-                  <div class="timeline-title">Registration Complete</div>
-                  <div class="timeline-text">Registered on HealthCare HMS platform</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="section-divider">
-          <h2><i class="fas fa-heart"></i> Favorite Doctors</h2>
-        </div>
-        <div class="chart-card">
-          <div class="chart-body" style="padding:var(--space-3);">
-            <div class="fav-doctor-card" style="margin-bottom:var(--space-2);">
-              <div class="fav-doctor-avatar">DS</div>
-              <div class="fav-doctor-info">
-                <div class="fav-doctor-name">Dr. Deepak Sharma</div>
-                <div class="fav-doctor-specialty">Cardiology • City Hospital</div>
-              </div>
-              <div class="fav-doctor-rating">
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-              </div>
-            </div>
-            <div class="fav-doctor-card">
-              <div class="fav-doctor-avatar">PM</div>
-              <div class="fav-doctor-info">
-                <div class="fav-doctor-name">Dr. Priya Mehta</div>
-                <div class="fav-doctor-specialty">General Medicine • Metro Hospital</div>
-              </div>
-              <div class="fav-doctor-rating">
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star"></i>
-                <i class="fas fa-star-half-alt"></i>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="animate-in animate-in-3" style="margin-top:var(--space-6);">
-      <div class="section-divider">
-        <h2><i class="fas fa-clock"></i> Quick Actions</h2>
-      </div>
-      <div class="quick-actions">
-        <a href="{% url 'hospital_list' %}" class="quick-action-btn"><i class="fas fa-calendar-plus"></i> Book Appointment</a>
-        <a href="{% url 'my_appointments' %}" class="quick-action-btn"><i class="fas fa-eye"></i> View Appointments</a>
-        <a href="{% url 'patient_profile' %}" class="quick-action-btn"><i class="fas fa-user-circle"></i> My Profile</a>
-        <a href="#" class="quick-action-btn"><i class="fas fa-phone-alt"></i> Emergency Contact</a>
-      </div>
-    </div>
-  </main>
 </div>
 
-<div class="modal-overlay" id="cancel-modal">
-  <div class="modal" onclick="event.stopPropagation();">
-    <div class="modal-header">
-      <h3>Cancel Appointment</h3>
-      <button class="modal-close" aria-label="Close modal">&times;</button>
-    </div>
-    <div class="modal-body">
-      <div style="text-align:center;margin-bottom:var(--space-4);">
-        <div style="width:64px;height:64px;border-radius:50%;background:var(--danger-bg);color:var(--danger);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin:0 auto var(--space-4);">
-          <i class="fas fa-exclamation-triangle"></i>
+<div class="stats-grid mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-calendar-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Appointments</div>
+            <div class="stat-value" data-count="{{ total_count|default:0 }}">{{ total_count|default:0 }}</div>
         </div>
-        <h4 style="margin-bottom:var(--space-2);">Are you sure?</h4>
-        <p style="font-size:0.9rem;color:var(--text-secondary);">This action cannot be undone. The appointment slot will be released.</p>
-      </div>
     </div>
-    <div class="modal-footer">
-      <button class="btn btn-outline modal-close">Keep Appointment</button>
-      <button class="btn btn-danger">Yes, Cancel</button>
+    <div class="stat-card tone-warning">
+        <span class="icon-box icon-warning"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Pending Approval</div>
+            <div class="stat-value" data-count="{{ pending_count|default:0 }}">{{ pending_count|default:0 }}</div>
+        </div>
     </div>
-  </div>
+    <div class="stat-card tone-success">
+        <span class="icon-box icon-success"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Approved Visits</div>
+            <div class="stat-value" data-count="{{ approved_count|default:0 }}">{{ approved_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box icon-success"><i class="fas fa-clipboard-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" data-count="{{ completed_count|default:0 }}">{{ completed_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="toast-container" id="toast-container"></div>
+<div class="split-2-1">
+    <div>
+        {% if upcoming_appointment %}
+            <div class="upcoming-card">
+                <div class="upcoming-card-head">
+                    <span class="upcoming-title"><i class="fas fa-calendar-day" aria-hidden="true"></i> Upcoming Appointment</span>
+                    <span class="badge badge-{{ upcoming_appointment.status|lower }}">{{ upcoming_appointment.status }}</span>
+                </div>
+                <h3 class="mb-1">Dr. {{ upcoming_appointment.doctor.user.get_full_name|default:upcoming_appointment.doctor.user.username }}</h3>
+                <p class="text-accent fw-600 fs-sm mb-3">{{ upcoming_appointment.doctor.specialization }} &bull; {{ upcoming_appointment.hospital.name }}</p>
+                <div class="chip-list mb-5">
+                    <span class="chip"><i class="fas fa-calendar" aria-hidden="true"></i> {{ upcoming_appointment.appointment_date|date:"D, d M Y" }}</span>
+                    <span class="chip"><i class="fas fa-clock" aria-hidden="true"></i> {{ upcoming_appointment.appointment_time|time:"g:i A" }}</span>
+                    <span class="chip"><i class="fas fa-location-dot" aria-hidden="true"></i> {{ upcoming_appointment.department.name }}</span>
+                </div>
+                <a href="{% url 'appointment_detail' upcoming_appointment.pk %}" class="btn btn-primary btn-sm">
+                    View Details <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </a>
+            </div>
+        {% else %}
+            <div class="card mb-6">
+                <div class="empty-state-sm" style="padding:1.5rem 1rem;">
+                    <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                    <h4>No upcoming appointments</h4>
+                    <p class="mb-4">You have no pending or approved visits coming up. Schedule one with a specialist today.</p>
+                    <a href="{% url 'hospital_list' %}" class="btn btn-primary btn-sm"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Book an Appointment</a>
+                </div>
+            </div>
+        {% endif %}
 
-<script>
-(function() {
-  var successToast = document.createElement('div');
-  successToast.className = 'toast toast-success show';
-  successToast.innerHTML = '<div class="toast-icon"><i class="fas fa-check"></i></div><div class="toast-message">Appointment booked successfully!</div><button class="toast-close">&times;</button>';
-  var container = document.getElementById('toast-container');
-  if (container) {
-    setTimeout(function() {
-      container.appendChild(successToast);
-      setTimeout(function() {
-        if (successToast.parentNode) successToast.remove();
-      }, 4000);
-    }, 1500);
-    container.addEventListener('click', function(e) {
-      if (e.target.classList.contains('toast-close')) {
-        e.target.closest('.toast').remove();
-      }
-    });
-  }
-})();
-</script>
+        <div class="table-card" data-paginate="5">
+            <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                    <h3><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Recent Appointments</h3>
+                </div>
+                <div class="table-toolbar-right">
+                    <a href="{% url 'my_appointments' %}" class="btn btn-ghost btn-sm">View All <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="table-compact">
+                    <thead>
+                        <tr>
+                            <th>Doctor</th>
+                            <th>Date &amp; Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for apt in recent_appointments %}
+                            <tr data-status="{{ apt.status }}">
+                                <td>
+                                    <div class="cell-person">
+                                        <span class="cell-avatar">{% with dn=apt.doctor.user.first_name|default:apt.doctor.user.username %}{{ dn|first|upper }}{% endwith %}</span>
+                                        <div>
+                                            <div class="cell-main">Dr. {{ apt.doctor.user.get_full_name|default:apt.doctor.user.username }}</div>
+                                            <div class="cell-sub">{{ apt.department.name }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="cell-main">{{ apt.appointment_date|date:"d M Y" }}</div>
+                                    <div class="cell-sub">{{ apt.appointment_time|time:"g:i A" }}</div>
+                                </td>
+                                <td><span class="badge badge-{{ apt.status|lower }}">{{ apt.status }}</span></td>
+                                <td><a href="{% url 'appointment_detail' apt.pk %}" class="btn btn-outline btn-sm">Details</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr data-empty-row>
+                                <td colspan="4">
+                                    <div class="empty-state-sm">
+                                        <i class="fas fa-calendar-xmark" aria-hidden="true"></i>
+                                        <h4>No appointments yet</h4>
+                                        <p>Your recent bookings will appear here.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <aside>
+        <div class="card mb-6">
+            <div class="card-header">
+                <h3><i class="fas fa-bolt" aria-hidden="true"></i> Quick Actions</h3>
+            </div>
+            <div class="quick-actions">
+                <a href="{% url 'hospital_list' %}" class="quick-action-btn"><i class="fas fa-hospital" aria-hidden="true"></i> Book by Hospital</a>
+                <a href="{% url 'doctor_list' %}" class="quick-action-btn"><i class="fas fa-user-doctor" aria-hidden="true"></i> Find Specialists</a>
+                <a href="{% url 'my_appointments' %}" class="quick-action-btn"><i class="fas fa-calendar-check" aria-hidden="true"></i> My Appointments</a>
+                <a href="{% url 'department_list' %}" class="quick-action-btn"><i class="fas fa-layer-group" aria-hidden="true"></i> Departments</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-user-shield" aria-hidden="true"></i> Health Snapshot</h3>
+                <a href="{% url 'patient_profile' %}" class="btn btn-ghost btn-sm">Edit</a>
+            </div>
+            {% if patient %}
+                <div class="text-center mb-4">
+                    <span class="badge badge-danger" style="font-size:0.9rem;padding:0.4rem 0.9rem;"><i class="fas fa-droplet" aria-hidden="true"></i> Blood Group: {{ patient.blood_group }}</span>
+                </div>
+                <div class="detail-list">
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-venus-mars" aria-hidden="true"></i> Gender</span>
+                        <span class="detail-value">{{ patient.gender }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-cake-candles" aria-hidden="true"></i> Date of Birth</span>
+                        <span class="detail-value">{{ patient.date_of_birth|date:"d M Y" }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-phone-volume" aria-hidden="true"></i> Emergency Contact</span>
+                        <span class="detail-value">{{ patient.emergency_contact }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-phone" aria-hidden="true"></i> Phone</span>
+                        <span class="detail-value">{{ user.phone|default:"-" }}</span>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state-sm">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <h4>Profile details not set up</h4>
+                    <p>Your account does not have extended health details yet. Visit My Profile to manage your account details.</p>
+                </div>
+            {% endif %}
+        </div>
+    </aside>
+</div>
 {% endblock %}

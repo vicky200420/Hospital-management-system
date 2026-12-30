@@ -1,42 +1,126 @@
-{% extends 'base.html' %}
-{% block title %}My Profile - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}My Profile | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='profile' sidebar_role='PATIENT' %}{% endblock %}
+{% block dash_heading %}My Profile{% endblock %}
+{% block dash_subheading %}View and update your personal information and health details.{% endblock %}
 
-<div class="page-header animate-in">
-    <h1>My Profile</h1>
-</div>
+{% block dash_content %}
+<div class="profile-layout">
+    <aside class="profile-summary-card">
+        <div class="profile-cover"></div>
+        <div class="profile-summary-body">
+            <div class="avatar avatar-xl">{% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}</div>
+            <h2>{{ user.get_full_name|default:user.username }}</h2>
+            <p class="text-muted fs-sm mb-3">@{{ user.username }}</p>
+            <div class="chip-list justify-center">
+                <span class="chip"><i class="fas fa-user" aria-hidden="true"></i> Patient</span>
+                {% if patient %}
+                    <span class="chip"><i class="fas fa-droplet" aria-hidden="true"></i> {{ patient.blood_group }}</span>
+                {% endif %}
+            </div>
 
-<div class="profile-card animate-in animate-in-1">
-    <div class="profile-header">
-        <div class="avatar avatar-xl" style="margin:0 auto 1rem;border:4px solid rgba(255,255,255,0.3);width:120px;height:120px;font-size:2.5rem;">
-            <i class="fas fa-user"></i>
+            <div class="detail-list mt-5 text-left">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-envelope" aria-hidden="true"></i> Email</span>
+                    <span class="detail-value fs-sm">{{ user.email|default:"-" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-phone" aria-hidden="true"></i> Phone</span>
+                    <span class="detail-value">{{ user.phone|default:"-" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Member Since</span>
+                    <span class="detail-value">{{ user.date_joined|date:"M Y" }}</span>
+                </div>
+            </div>
         </div>
-        <h2>{{ request.user.get_full_name }}</h2>
-        <p>Patient</p>
+    </aside>
+
+    <div class="form-card profile-form-card">
+        <h2 class="form-card-title"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Edit Profile</h2>
+        <p class="form-subtitle">Update your contact information and emergency details below.</p>
+
+        <form method="POST" action="{% url 'patient_profile' %}" data-submit-loading>
+            {% csrf_token %}
+
+            <h3 class="form-section-heading"><i class="fas fa-user" aria-hidden="true"></i> Account Information</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="p-first-name"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                    <input type="text" id="p-first-name" name="first_name" value="{{ user.first_name }}" maxlength="150">
+                </div>
+                <div class="form-group">
+                    <label for="p-last-name"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                    <input type="text" id="p-last-name" name="last_name" value="{{ user.last_name }}" maxlength="150">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="p-email"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label>
+                    <input type="email" id="p-email" name="email" value="{{ user.email }}">
+                </div>
+                <div class="form-group">
+                    <label for="p-phone"><i class="fas fa-phone" aria-hidden="true"></i> Phone Number</label>
+                    <input type="tel" id="p-phone" name="phone" value="{{ user.phone }}" maxlength="15">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="p-username"><i class="fas fa-at" aria-hidden="true"></i> Username <span class="label-hint">Cannot be changed</span></label>
+                <input type="text" id="p-username" value="{{ user.username }}" disabled>
+            </div>
+
+            {% if patient %}
+                <h3 class="form-section-heading"><i class="fas fa-heart-pulse" aria-hidden="true"></i> Health &amp; Emergency Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="p-dob"><i class="fas fa-cake-candles" aria-hidden="true"></i> Date of Birth</label>
+                        <input type="date" id="p-dob" name="date_of_birth" value="{{ patient.date_of_birth|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="p-gender"><i class="fas fa-venus-mars" aria-hidden="true"></i> Gender</label>
+                        <select id="p-gender" name="gender">
+                            <option value="Male"{% if patient.gender == 'Male' %} selected{% endif %}>Male</option>
+                            <option value="Female"{% if patient.gender == 'Female' %} selected{% endif %}>Female</option>
+                            <option value="Other"{% if patient.gender == 'Other' %} selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="p-blood"><i class="fas fa-droplet" aria-hidden="true"></i> Blood Group</label>
+                        <select id="p-blood" name="blood_group">
+                            {% for val in 'A+,A-,B+,B-,AB+,AB-,O+,O-'|cut:' '|make_list %}
+                            {% endfor %}
+                            <option value="A+"{% if patient.blood_group == 'A+' %} selected{% endif %}>A+</option>
+                            <option value="A-"{% if patient.blood_group == 'A-' %} selected{% endif %}>A-</option>
+                            <option value="B+"{% if patient.blood_group == 'B+' %} selected{% endif %}>B+</option>
+                            <option value="B-"{% if patient.blood_group == 'B-' %} selected{% endif %}>B-</option>
+                            <option value="AB+"{% if patient.blood_group == 'AB+' %} selected{% endif %}>AB+</option>
+                            <option value="AB-"{% if patient.blood_group == 'AB-' %} selected{% endif %}>AB-</option>
+                            <option value="O+"{% if patient.blood_group == 'O+' %} selected{% endif %}>O+</option>
+                            <option value="O-"{% if patient.blood_group == 'O-' %} selected{% endif %}>O-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="p-emergency"><i class="fas fa-phone-volume" aria-hidden="true"></i> Emergency Contact</label>
+                        <input type="tel" id="p-emergency" name="emergency_contact" value="{{ patient.emergency_contact }}" maxlength="15">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="p-address"><i class="fas fa-location-dot" aria-hidden="true"></i> Address</label>
+                    <textarea id="p-address" name="address" rows="3">{{ patient.address }}</textarea>
+                </div>
+            {% else %}
+                <div class="auth-side-note mt-4">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span>Extended health profile details are not set up for this account. Your basic account details above can still be saved.</span>
+                </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary btn-lg">
+                <i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Changes
+            </button>
+        </form>
     </div>
-    <div class="profile-body">
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-user"></i> Username</span>
-            <span class="value">{{ request.user.username }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-envelope"></i> Email</span>
-            <span class="value">{{ request.user.email }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-phone"></i> Phone</span>
-            <span class="value">{{ request.user.phone }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-tag"></i> Role</span>
-            <span class="value">{{ request.user.role }}</span>
-        </div>
-        <div style="text-align:center;margin-top:2rem;">
-            <a href="#" class="btn btn-primary">
-                <i class="fas fa-edit"></i> Edit Profile
-            </a>
-        </div>
-    </div>
 </div>
-
 {% endblock %}

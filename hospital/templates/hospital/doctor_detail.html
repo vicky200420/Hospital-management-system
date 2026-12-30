@@ -1,63 +1,158 @@
 {% extends 'base.html' %}
-{% block title %}Doctor Details - HealthCare HMS{% endblock %}
+{% block title %}Dr. {{ doctor.user.get_full_name|default:doctor.user.username }} | HospitalCare{% endblock %}
+
 {% block content %}
+<section class="page-hero">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+        <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+        <a href="{% url 'doctor_list' %}">Doctors</a>
+        <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+        <span class="current" aria-current="page">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</span>
+    </nav>
+</section>
 
-<div class="animate-in">
-    <div class="page-header">
-        <h1>Doctor Profile</h1>
+<div class="detail-layout">
+    <div>
+        <div class="card mb-6 reveal">
+            <div class="doctor-profile-head mb-0">
+                <div class="avatar avatar-xl">
+                    {% if doctor.photo %}
+                        <img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.user.get_full_name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+                        <i class="fas fa-user-doctor" style="display:none;"></i>
+                    {% else %}
+                        <i class="fas fa-user-doctor" aria-hidden="true"></i>
+                    {% endif %}
+                </div>
+                <div>
+                    <span class="badge {% if doctor.available %}badge-available{% else %}badge-unavailable{% endif %} mb-2">
+                        <i class="fas fa-circle" aria-hidden="true"></i> {% if doctor.available %}Accepting Appointments{% else %}Currently Unavailable{% endif %}
+                    </span>
+                    <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin:0.35rem 0;">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</h1>
+                    <div class="doctor-specialty" style="font-size:1rem;margin-bottom:0.5rem;">{{ doctor.specialization }}</div>
+                    <div class="detail-tags">
+                        <span class="chip"><i class="fas fa-graduation-cap" aria-hidden="true"></i> {{ doctor.qualification }}</span>
+                        <span class="chip"><i class="fas fa-briefcase" aria-hidden="true"></i> {{ doctor.experience }} years experience</span>
+                        <span class="chip"><i class="fas fa-layer-group" aria-hidden="true"></i> {{ doctor.department.name }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-6 reveal">
+            <div class="card-header">
+                <h2><i class="fas fa-user-doctor" aria-hidden="true"></i> Professional Profile</h2>
+            </div>
+            <p class="text-secondary" style="line-height:1.75;">
+                Dr. {{ doctor.user.get_full_name|default:doctor.user.username }} is a {{ doctor.specialization }} specialist with
+                {{ doctor.experience }} years of clinical experience, practising at {{ doctor.hospital.name }} in the Department of
+                {{ doctor.department.name }}.
+            </p>
+            <div class="detail-list">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Qualification</span>
+                    <span class="detail-value">{{ doctor.qualification }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-briefcase" aria-hidden="true"></i> Experience</span>
+                    <span class="detail-value">{{ doctor.experience }} years</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-stethoscope" aria-hidden="true"></i> Specialization</span>
+                    <span class="detail-value">{{ doctor.specialization }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-layer-group" aria-hidden="true"></i> Department</span>
+                    <span class="detail-value"><a href="{% url 'department_detail' doctor.department.id %}" class="text-accent">{{ doctor.department.name }}</a></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-hospital" aria-hidden="true"></i> Hospital</span>
+                    <span class="detail-value"><a href="{% url 'hospital_detail' doctor.hospital.id %}" class="text-accent">{{ doctor.hospital.name }}</a></span>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <div class="detail-card animate-in animate-in-1">
-        <div style="text-align:center;margin-bottom:1.5rem;">
-            {% if doctor.photo %}
-            <img src="{{ doctor.photo.url }}" alt="Doctor" class="avatar avatar-xl">
-            {% else %}
-            <div class="avatar avatar-xl" style="margin:0 auto 1rem;">
-                <i class="fas fa-user-md"></i>
+    <aside>
+        <div class="card mb-6 reveal">
+            <div class="card-header">
+                <h3><i class="fas fa-calendar-check" aria-hidden="true"></i> Book Consultation</h3>
             </div>
-            {% endif %}
-            <h1 style="margin-bottom:0.25rem;">Dr. {{ doctor.user.get_full_name }}</h1>
-            <div class="specialty" style="color:var(--primary);font-weight:600;">{{ doctor.specialization }}</div>
-            <div style="margin-top:0.75rem;">
-                {% if doctor.available %}
-                <span class="badge badge-available"><i class="fas fa-check-circle"></i> Available</span>
-                {% else %}
-                <span class="badge badge-unavailable"><i class="fas fa-times-circle"></i> Unavailable</span>
+            <div class="mb-4">
+                <span class="fs-sm text-muted">Consultation Fee</span>
+                <div class="stat-value text-accent" style="font-size:2rem;">&#8377;{{ doctor.consultation_fee }}</div>
+            </div>
+            <div class="detail-list mb-5">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-hospital" aria-hidden="true"></i> Location</span>
+                    <span class="detail-value">{{ doctor.hospital.name|truncatechars:26 }}</span>
+                </div>
+                {% if doctor.phone %}
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-phone" aria-hidden="true"></i> Phone</span>
+                        <span class="detail-value"><a href="tel:{{ doctor.phone }}" class="text-accent">{{ doctor.phone }}</a></span>
+                    </div>
                 {% endif %}
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-circle-check" aria-hidden="true"></i> Status</span>
+                    <span class="detail-value">{% if doctor.available %}Available for booking{% else %}Not accepting bookings{% endif %}</span>
+                </div>
             </div>
-        </div>
 
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-building"></i> Hospital</span>
-            <span class="detail-value">{{ doctor.hospital.name }}</span>
+            {% if doctor.available %}
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'login' %}?next={% url 'book_appointment' doctor.id %}" class="btn btn-primary btn-lg btn-block mb-3">
+                        <i class="fas fa-right-to-bracket" aria-hidden="true"></i> Login to Book
+                    </a>
+                {% elif user.role == 'PATIENT' %}
+                    <a href="{% url 'book_appointment' doctor.id %}" class="btn btn-primary btn-lg btn-block mb-3">
+                        <i class="fas fa-calendar-plus" aria-hidden="true"></i> Book Appointment
+                    </a>
+                {% else %}
+                    <p class="fs-sm text-secondary text-center mb-3">Online booking is available for patient accounts.</p>
+                {% endif %}
+            {% else %}
+                <button type="button" class="btn btn-outline btn-lg btn-block mb-3" disabled>Currently Unavailable</button>
+            {% endif %}
+            <p class="fs-xs text-muted text-center mb-0">Select a date and time slot on the booking page.</p>
         </div>
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-layer-group"></i> Department</span>
-            <span class="detail-value">{{ doctor.department.name }}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-graduation-cap"></i> Qualification</span>
-            <span class="detail-value">{{ doctor.qualification }}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-star"></i> Experience</span>
-            <span class="detail-value">{{ doctor.experience }} Years</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-rupee-sign"></i> Consultation Fee</span>
-            <span class="detail-value">₹ {{ doctor.consultation_fee }}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label"><i class="fas fa-phone"></i> Phone</span>
-            <span class="detail-value">{{ doctor.phone }}</span>
-        </div>
-
-        <div style="text-align:center;margin-top:2rem;">
-            <a href="{% url 'book_appointment' doctor.id %}" class="btn btn-primary btn-lg">
-                <i class="fas fa-calendar-check"></i> Book Appointment
-            </a>
-        </div>
-    </div>
+    </aside>
 </div>
 
+{% if related_doctors %}
+    <section class="section pt-0">
+        <div class="section-header-row">
+            <div>
+                <span class="eyebrow">More in {{ doctor.department.name }}</span>
+                <h2>Related Specialists</h2>
+            </div>
+            <a href="{% url 'department_detail' doctor.department.id %}" class="btn btn-outline btn-sm">View Department</a>
+        </div>
+        <div class="doctor-grid">
+            {% for doc in related_doctors %}
+                <article class="doctor-card reveal">
+                    <div class="doctor-media">
+                        {% if doc.photo %}
+                            <img src="{{ doc.photo.url }}" alt="Dr. {{ doc.user.get_full_name }}" class="doctor-photo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <div class="doctor-placeholder" style="display:none;"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
+                        {% else %}
+                            <div class="doctor-placeholder"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="doctor-body">
+                        <h3><a href="{% url 'doctor_detail' doc.id %}">Dr. {{ doc.user.get_full_name|default:doc.user.username }}</a></h3>
+                        <div class="doctor-specialty">{{ doc.specialization }}</div>
+                        <div class="doctor-facts">
+                            <span>{{ doc.experience }} yrs exp</span>
+                            <span><strong>&#8377;{{ doc.consultation_fee }}</strong></span>
+                        </div>
+                        <div class="doctor-actions">
+                            <a href="{% url 'doctor_detail' doc.id %}" class="btn btn-outline btn-sm">View Profile</a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
 {% endblock %}

@@ -1,99 +1,168 @@
-{% extends 'base.html' %}
-{% block title %}Manage Time Slots - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage Time Slots | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='slots' sidebar_role='DOCTOR' %}{% endblock %}
+{% block dash_heading %}Manage Time Slots{% endblock %}
+{% block dash_subheading %}Define your weekly availability windows so patients can book consultations with you.{% endblock %}
+{% block dash_actions %}
+    <a href="{% url 'doctor_appointments' %}" class="btn btn-outline btn-sm"><i class="fas fa-calendar-check" aria-hidden="true"></i> Appointments</a>
+    <a href="{% url 'doctor_dashboard' %}" class="btn btn-primary btn-sm"><i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard</a>
+{% endblock %}
 
-<div class="page-header animate-in">
-    <h1>Manage Time Slots</h1>
-    <p>Set your weekly availability schedule</p>
+{% block dash_content %}
+<div class="stats-grid cols-3 mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-clock" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Time Slots</div>
+            <div class="stat-value" data-count="{{ total_slots_count|default:0 }}">{{ total_slots_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-success">
+        <span class="icon-box icon-success"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Available for Booking</div>
+            <div class="stat-value" data-count="{{ available_slots_count|default:0 }}">{{ available_slots_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-warning">
+        <span class="icon-box icon-warning"><i class="fas fa-circle-pause" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Paused / Unavailable</div>
+            <div class="stat-value" data-count="{{ unavailable_slots_count|default:0 }}">{{ unavailable_slots_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-{% if messages %}
-    {% for message in messages %}
-        <div class="alert alert-{{ message.tags }} animate-in">
-            <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %}"></i>
-            {{ message }}
-        </div>
-    {% endfor %}
-{% endif %}
-
-<div class="grid grid-2" style="gap:2rem;">
-    <div class="form-card animate-in animate-in-1" style="margin:0;">
-        <h2>Add Time Slot</h2>
-        <p class="form-subtitle">Define your available hours for each day</p>
-        <form method="POST">
-            {% csrf_token %}
-            <div class="form-group">
-                <label>Day of Week</label>
-                {{ form.day_of_week }}
-            </div>
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Start Time</label>
-                    {{ form.start_time }}
+<div class="split-2-1">
+    <div>
+        <div class="table-card" id="slots-table-card" data-paginate="10">
+            <div class="table-toolbar">
+                <div class="table-toolbar-left">
+                    <h2><i class="fas fa-calendar-week" aria-hidden="true"></i> Weekly Schedule</h2>
                 </div>
-                <div class="form-group">
-                    <label>End Time</label>
-                    {{ form.end_time }}
+                <div class="table-toolbar-right">
+                    <div class="filter-pills">
+                        <button type="button" class="filter-pill active" data-status-filter="all">All</button>
+                        <button type="button" class="filter-pill" data-status-filter="available">Available</button>
+                        <button type="button" class="filter-pill" data-status-filter="unavailable">Unavailable</button>
+                    </div>
+                    <div class="search-bar">
+                        <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" placeholder="Search day..." data-table-search aria-label="Search time slots by day">
+                    </div>
                 </div>
             </div>
-            <div class="form-group">
-                <label>
-                    {{ form.is_available }} Available
-                </label>
-            </div>
-            <button type="submit" class="btn btn-primary btn-block">
-                <i class="fas fa-plus-circle"></i> Add Time Slot
-            </button>
-        </form>
-    </div>
-
-    <div class="animate-in animate-in-2">
-        <div class="section-heading" style="margin-bottom:1rem;">
-            <h2>Your Weekly Schedule</h2>
-        </div>
-        {% if time_slots %}
-            <div class="table-wrapper">
+            <div class="table-scroll">
                 <table>
                     <thead>
                         <tr>
-                            <th>Day</th>
-                            <th>Start Time</th>
-                            <th>End Time</th>
-                            <th>Status</th>
-                            <th>Action</th>
+                            <th class="sortable">Day</th>
+                            <th class="sortable">Time Window</th>
+                            <th class="sortable">Status</th>
+                            <th class="no-export">Action</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for slot in time_slots %}
-                            <tr>
-                                <td><strong>{{ slot.day_of_week }}</strong></td>
-                                <td>{{ slot.start_time|time:"H:i" }}</td>
-                                <td>{{ slot.end_time|time:"H:i" }}</td>
+                            <tr data-status="{% if slot.is_available %}available{% else %}unavailable{% endif %}">
                                 <td>
-                                    {% if slot.is_available %}
-                                        <span class="badge badge-available">Available</span>
-                                    {% else %}
-                                        <span class="badge badge-unavailable">Unavailable</span>
-                                    {% endif %}
+                                    <div class="cell-main"><i class="fas fa-calendar-day text-accent" aria-hidden="true"></i> {{ slot.day_of_week }}</div>
+                                </td>
+                                <td class="nowrap">
+                                    <span class="cell-main">{{ slot.start_time|time:"g:i A" }}</span>
+                                    <span class="text-muted mx-1">&rarr;</span>
+                                    <span class="cell-main">{{ slot.end_time|time:"g:i A" }}</span>
                                 </td>
                                 <td>
-                                    <a href="{% url 'delete_time_slot' slot.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this time slot?');">
-                                        <i class="fas fa-trash"></i> Delete
-                                    </a>
+                                    <span class="badge {% if slot.is_available %}badge-available{% else %}badge-unavailable{% endif %}">
+                                        {% if slot.is_available %}Available{% else %}Unavailable{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-danger btn-sm btn-icon-sm"
+                                            data-modal-target="#delete-slot-modal"
+                                            data-confirm-action="{% url 'delete_time_slot' slot.id %}"
+                                            data-confirm-title="Delete {{ slot.day_of_week }} slot ({{ slot.start_time|time:'g:i A' }} - {{ slot.end_time|time:'g:i A' }})?"
+                                            aria-label="Delete {{ slot.day_of_week }} time slot" title="Delete slot">
+                                        <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr data-empty-row>
+                                <td colspan="4">
+                                    <div class="empty-state">
+                                        <span class="empty-icon"><i class="fas fa-clock" aria-hidden="true"></i></span>
+                                        <h3>No time slots configured</h3>
+                                        <p>Add your first availability window using the Add Time Slot form.</p>
+                                    </div>
                                 </td>
                             </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
-        {% else %}
-            <div class="empty-state" style="background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:3rem;">
-                <div class="empty-icon"><i class="fas fa-clock"></i></div>
-                <h3>No Time Slots Set</h3>
-                <p>Add your available time slots using the form.</p>
-            </div>
-        {% endif %}
+        </div>
     </div>
+
+    <aside>
+        <div class="form-card profile-form-card">
+            <h2 class="form-card-title"><i class="fas fa-plus-circle" aria-hidden="true"></i> Add Time Slot</h2>
+            <p class="form-subtitle">Patients can select a time inside any available window on that weekday.</p>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors mb-4">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'manage_time_slots' %}" data-submit-loading>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="{{ form.day_of_week.id_for_label }}"><i class="fas fa-calendar-day" aria-hidden="true"></i> Day of Week</label>
+                    {{ form.day_of_week }}
+                    {{ form.day_of_week.errors }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.start_time.id_for_label }}"><i class="fas fa-clock" aria-hidden="true"></i> Start Time</label>
+                    {{ form.start_time }}
+                    {{ form.start_time.errors }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.end_time.id_for_label }}"><i class="fas fa-clock" aria-hidden="true"></i> End Time</label>
+                    {{ form.end_time }}
+                    {{ form.end_time.errors }}
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-row" for="{{ form.is_available.id_for_label }}">
+                        {{ form.is_available }}
+                        <span>Available for patient bookings</span>
+                    </label>
+                    {{ form.is_available.errors }}
+                    <span class="form-hint">Uncheck to pause a slot temporarily without deleting it.</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Add Time Slot
+                </button>
+            </form>
+        </div>
+
+        <div class="card mt-6">
+            <div class="card-header">
+                <h3><i class="fas fa-lightbulb" aria-hidden="true"></i> Scheduling Tips</h3>
+            </div>
+            <div class="detail-list stacked">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-circle-check" aria-hidden="true"></i> Overlap-free windows</span>
+                    <span class="detail-value fs-sm text-secondary">Use separate morning and evening windows for clearer patient booking.</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-bell" aria-hidden="true"></i> Existing bookings</span>
+                    <span class="detail-value fs-sm text-secondary">Removing a slot does not cancel appointments already booked by patients.</span>
+                </div>
+            </div>
+        </div>
+    </aside>
 </div>
 
+{% include 'includes/confirm_modal.html' with modal_id='delete-slot-modal' modal_title='Delete Time Slot' modal_message='This will permanently remove the selected time slot from your weekly availability.' confirm_label='Delete Slot' confirm_btn_class='btn-danger' %}
 {% endblock %}

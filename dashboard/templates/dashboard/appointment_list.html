@@ -1,64 +1,131 @@
-{% extends 'base.html' %}
-{% block title %}Manage Appointments - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}All Appointments | HospitalCare Admin{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='appointments' sidebar_role='ADMIN' %}{% endblock %}
+{% block dash_heading %}Appointments Management{% endblock %}
+{% block dash_subheading %}Monitor and manage every appointment booked across the hospital network.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#admin-appointments-card" data-export-name="all-appointments.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-primary btn-sm"><i class="fas fa-gauge-high" aria-hidden="true"></i> Dashboard</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-calendar-check"></i> Manage Appointments</h1>
+{% block dash_content %}
+<div class="stats-grid mb-6">
+    <div class="stat-card tone-warning">
+        <span class="icon-box icon-warning"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value" data-count="{{ pending_count|default:0 }}">{{ pending_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-success">
+        <span class="icon-box icon-success"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value" data-count="{{ approved_count|default:0 }}">{{ approved_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-clipboard-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" data-count="{{ completed_count|default:0 }}">{{ completed_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-danger">
+        <span class="icon-box icon-danger"><i class="fas fa-circle-xmark" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Cancelled</div>
+            <div class="stat-value" data-count="{{ cancelled_count|default:0 }}">{{ cancelled_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="admin-appointments-card" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-calendar-check" aria-hidden="true"></i> Network Appointments</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="filter-pills">
+                <button type="button" class="filter-pill active" data-status-filter="all">All <span class="pill-count">{{ total_count }}</span></button>
+                <button type="button" class="filter-pill" data-status-filter="Pending">Pending</button>
+                <button type="button" class="filter-pill" data-status-filter="Approved">Approved</button>
+                <button type="button" class="filter-pill" data-status-filter="Completed">Completed</button>
+                <button type="button" class="filter-pill" data-status-filter="Cancelled">Cancelled</button>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search patient, doctor, hospital..." data-table-search aria-label="Search appointments">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>Patient</th>
-                    <th>Doctor</th>
-                    <th>Hospital</th>
-                    <th>Department</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th class="sortable">Patient</th>
+                    <th class="sortable">Doctor</th>
+                    <th class="sortable">Hospital &amp; Department</th>
+                    <th class="sortable">Date &amp; Time</th>
+                    <th class="sortable">Status</th>
+                    <th class="no-export">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for appointment in appointments %}
-                <tr>
-                    <td><strong>{{ appointment.patient.user.get_full_name }}</strong></td>
-                    <td>Dr. {{ appointment.doctor.user.get_full_name }}</td>
-                    <td>{{ appointment.hospital.name }}</td>
-                    <td>{{ appointment.department.name }}</td>
-                    <td>{{ appointment.appointment_date }}</td>
-                    <td>{{ appointment.appointment_time }}</td>
-                    <td>
-                        {% if appointment.status == "Pending" %}
-                        <span class="badge badge-pending">Pending</span>
-                        {% elif appointment.status == "Approved" %}
-                        <span class="badge badge-approved">Approved</span>
-                        {% elif appointment.status == "Completed" %}
-                        <span class="badge badge-completed">Completed</span>
-                        {% elif appointment.status == "Cancelled" %}
-                        <span class="badge badge-cancelled">Cancelled</span>
-                        {% else %}
-                        {{ appointment.status }}
-                        {% endif %}
-                    </td>
-                    <td>
-                        <a href="{% url 'appointment_delete' appointment.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete this appointment?')">
-                            <i class="fas fa-trash"></i>
-                        </a>
-                    </td>
-                </tr>
+                    <tr data-status="{{ appointment.status }}">
+                        <td>
+                            <div class="cell-person">
+                                <span class="cell-avatar">{% with fn=appointment.patient.user.first_name|default:appointment.patient.user.username %}{{ fn|first|upper }}{% endwith %}</span>
+                                <div>
+                                    <div class="cell-main">{{ appointment.patient.user.get_full_name|default:appointment.patient.user.username }}</div>
+                                    <div class="cell-sub">{{ appointment.patient.user.phone|default:appointment.patient.user.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-main">Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }}</div>
+                            <div class="cell-sub">{{ appointment.doctor.specialization }}</div>
+                        </td>
+                        <td>
+                            <div class="cell-main">{{ appointment.hospital.name }}</div>
+                            <div class="cell-sub">{{ appointment.department.name }}</div>
+                        </td>
+                        <td>
+                            <div class="cell-main nowrap">{{ appointment.appointment_date|date:"d M Y" }}</div>
+                            <div class="cell-sub">{{ appointment.appointment_time|time:"g:i A" }}</div>
+                        </td>
+                        <td><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span></td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-outline btn-sm">Details</a>
+                                <button type="button" class="btn btn-danger btn-sm btn-icon-sm"
+                                        data-modal-target="#delete-appointment-modal"
+                                        data-confirm-action="{% url 'appointment_delete' appointment.pk %}"
+                                        data-confirm-title="Delete appointment #{{ appointment.pk }} for {{ appointment.patient.user.get_full_name|default:appointment.patient.user.username }}?"
+                                        aria-label="Delete appointment" title="Delete appointment">
+                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="8" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-calendar"></i> No appointments found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fas fa-calendar-xmark" aria-hidden="true"></i></span>
+                                <h3>No appointments found</h3>
+                                <p>Appointments booked by patients will appear in this register.</p>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
+{% include 'includes/confirm_modal.html' with modal_id='delete-appointment-modal' modal_title='Delete Appointment' modal_message='This will permanently remove the appointment record from the system. This action cannot be undone.' confirm_label='Delete Appointment' confirm_btn_class='btn-danger' %}
 {% endblock %}

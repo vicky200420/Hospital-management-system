@@ -1,42 +1,149 @@
-{% extends 'base.html' %}
-{% block title %}Doctor Profile - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}My Profile | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='profile' sidebar_role='DOCTOR' %}{% endblock %}
+{% block dash_heading %}Doctor Profile{% endblock %}
+{% block dash_subheading %}Keep your professional details, consultation fee and availability up to date.{% endblock %}
+{% block dash_actions %}
+    <a href="{% url 'doctor_dashboard' %}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left" aria-hidden="true"></i> Dashboard</a>
+    {% if doctor %}<a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-primary btn-sm"><i class="fas fa-eye" aria-hidden="true"></i> Public Profile</a>{% endif %}
+{% endblock %}
 
-<div class="page-header animate-in">
-    <h1>My Profile</h1>
-</div>
+{% block dash_content %}
+<div class="profile-layout">
+    <aside class="profile-summary-card">
+        <div class="profile-cover"></div>
+        <div class="profile-summary-body">
+            <div class="avatar avatar-xl">
+                {% if doctor and doctor.photo %}
+                    <img src="{{ doctor.photo.url }}" alt="Photo of Dr. {{ user.get_full_name|default:user.username }}">
+                {% else %}
+                    {% with fn=user.first_name|default:user.username %}{{ fn|first|upper }}{% endwith %}{{ user.last_name|first|upper }}
+                {% endif %}
+            </div>
+            <h2>Dr. {{ user.get_full_name|default:user.username }}</h2>
+            <p class="text-muted fs-sm mb-3">{{ doctor.specialization|default:"Medical Specialist" }}</p>
+            <div class="chip-list justify-center">
+                {% if doctor %}
+                    <span class="badge {% if doctor.available %}badge-available{% else %}badge-unavailable{% endif %}">
+                        {% if doctor.available %}Available{% else %}Unavailable{% endif %}
+                    </span>
+                    <span class="chip"><i class="fas fa-briefcase" aria-hidden="true"></i> {{ doctor.experience }} yrs exp</span>
+                {% else %}
+                    <span class="chip"><i class="fas fa-user-doctor" aria-hidden="true"></i> Doctor</span>
+                {% endif %}
+            </div>
 
-<div class="profile-card animate-in animate-in-1">
-    <div class="profile-header">
-        <div class="avatar avatar-xl" style="margin:0 auto 1rem;border:4px solid rgba(255,255,255,0.3);width:120px;height:120px;font-size:2.5rem;">
-            <i class="fas fa-user-md"></i>
+            <div class="detail-list stacked mt-6 text-left">
+                {% if doctor %}
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-hospital" aria-hidden="true"></i> Hospital</span>
+                        <span class="detail-value fs-sm">{{ doctor.hospital.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-layer-group" aria-hidden="true"></i> Department</span>
+                        <span class="detail-value fs-sm">{{ doctor.department.name }}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i> Consultation Fee</span>
+                        <span class="detail-value text-accent">&#8377;{{ doctor.consultation_fee }}</span>
+                    </div>
+                {% endif %}
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-envelope" aria-hidden="true"></i> Email</span>
+                    <span class="detail-value fs-sm">{{ user.email|default:"-" }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fas fa-phone" aria-hidden="true"></i> Phone</span>
+                    <span class="detail-value fs-sm">{{ user.phone|default:"-" }}</span>
+                </div>
+            </div>
         </div>
-        <h2>Dr. {{ request.user.get_full_name }}</h2>
-        <p>Doctor</p>
+    </aside>
+
+    <div class="form-card profile-form-card">
+        <h2 class="form-card-title"><i class="fas fa-pen-to-square" aria-hidden="true"></i> Edit Professional Profile</h2>
+        <p class="form-subtitle">Changes to your fee, specialization and availability are visible to patients immediately.</p>
+
+        <form method="POST" action="{% url 'doctor_profile' %}" enctype="multipart/form-data" data-submit-loading>
+            {% csrf_token %}
+
+            <h3 class="form-section-heading"><i class="fas fa-user" aria-hidden="true"></i> Personal &amp; Contact Details</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dp-first-name"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                    <input type="text" id="dp-first-name" name="first_name" value="{{ user.first_name }}" maxlength="150" required>
+                </div>
+                <div class="form-group">
+                    <label for="dp-last-name"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                    <input type="text" id="dp-last-name" name="last_name" value="{{ user.last_name }}" maxlength="150">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="dp-email"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label>
+                    <input type="email" id="dp-email" name="email" value="{{ user.email }}">
+                </div>
+                <div class="form-group">
+                    <label for="dp-phone"><i class="fas fa-phone" aria-hidden="true"></i> Phone Number</label>
+                    <input type="tel" id="dp-phone" name="phone" value="{{ doctor.phone|default:user.phone }}" maxlength="15" placeholder="+91 98765 43210">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="dp-username"><i class="fas fa-at" aria-hidden="true"></i> Username <span class="label-hint">Cannot be changed</span></label>
+                <input type="text" id="dp-username" value="{{ user.username }}" disabled>
+            </div>
+
+            {% if doctor %}
+                <h3 class="form-section-heading"><i class="fas fa-stethoscope" aria-hidden="true"></i> Professional Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dp-specialization"><i class="fas fa-stethoscope" aria-hidden="true"></i> Specialization</label>
+                        <input type="text" id="dp-specialization" name="specialization" value="{{ doctor.specialization }}" maxlength="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dp-qualification"><i class="fas fa-graduation-cap" aria-hidden="true"></i> Qualification</label>
+                        <input type="text" id="dp-qualification" name="qualification" value="{{ doctor.qualification }}" maxlength="200" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dp-experience"><i class="fas fa-briefcase" aria-hidden="true"></i> Experience (Years)</label>
+                        <input type="number" id="dp-experience" name="experience" value="{{ doctor.experience }}" min="0" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dp-fee"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i> Consultation Fee (&#8377;)</label>
+                        <input type="number" id="dp-fee" name="consultation_fee" value="{{ doctor.consultation_fee }}" min="0" step="0.01" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dp-photo"><i class="fas fa-camera" aria-hidden="true"></i> Profile Photo <span class="label-hint">Optional</span></label>
+                        <input type="file" id="dp-photo" name="photo" accept="image/*">
+                        <span class="form-hint">Upload a clear professional portrait (JPG or PNG). Leave blank to keep your current photo.</span>
+                    </div>
+                    <div class="form-group">
+                        <div class="checkbox-offset">
+                            <label class="checkbox-row" for="dp-available">
+                                <input type="checkbox" id="dp-available" name="available"{% if doctor.available %} checked{% endif %}>
+                                <span>Available for new patient bookings</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="auth-side-note mt-4">
+                    <i class="fas fa-circle-info" aria-hidden="true"></i>
+                    <span>Extended doctor profile details are not linked to this account. Your basic account details above can still be saved.</span>
+                </div>
+            {% endif %}
+
+            <div class="mt-6 action-group">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-floppy-disk" aria-hidden="true"></i> Save Changes
+                </button>
+                <a href="{% url 'manage_time_slots' %}" class="btn btn-outline btn-lg"><i class="fas fa-clock" aria-hidden="true"></i> Manage Time Slots</a>
+            </div>
+        </form>
     </div>
-    <div class="profile-body">
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-user"></i> Username</span>
-            <span class="value">{{ request.user.username }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-envelope"></i> Email</span>
-            <span class="value">{{ request.user.email }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-phone"></i> Phone</span>
-            <span class="value">{{ request.user.phone }}</span>
-        </div>
-        <div class="profile-info">
-            <span class="label"><i class="fas fa-tag"></i> Role</span>
-            <span class="value">{{ request.user.role }}</span>
-        </div>
-        <div style="text-align:center;margin-top:2rem;">
-            <a href="#" class="btn btn-primary">
-                <i class="fas fa-edit"></i> Edit Profile
-            </a>
-        </div>
-    </div>
 </div>
-
 {% endblock %}

@@ -1,58 +1,129 @@
-{% extends 'base.html' %}
-{% block title %}Manage Patients - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage Patients | HospitalCare Admin{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='patients' sidebar_role='ADMIN' %}{% endblock %}
+{% block dash_heading %}Patients Management{% endblock %}
+{% block dash_subheading %}View and manage registered patient accounts and medical profile details.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#admin-patients-card" data-export-name="patients.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'add_patient' %}" class="btn btn-primary btn-sm"><i class="fas fa-user-plus" aria-hidden="true"></i> Add Patient</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-users"></i> Patient List</h1>
-    <a href="{% url 'add_patient' %}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Add Patient
-    </a>
+{% block dash_content %}
+<div class="stats-grid mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-users" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value" data-count="{{ patient_count|default:0 }}">{{ patient_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-mars" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Male Patients</div>
+            <div class="stat-value" data-count="{{ male_count|default:0 }}">{{ male_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-venus" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Female Patients</div>
+            <div class="stat-value" data-count="{{ female_count|default:0 }}">{{ female_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-danger">
+        <span class="icon-box icon-danger"><i class="fas fa-droplet" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Common Blood Group</div>
+            <div class="stat-value">{{ top_blood_group|default:"-" }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="admin-patients-card" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-users" aria-hidden="true"></i> Patient Registry</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="filter-pills">
+                <button type="button" class="filter-pill active" data-status-filter="all">All</button>
+                <button type="button" class="filter-pill" data-status-filter="Male">Male</button>
+                <button type="button" class="filter-pill" data-status-filter="Female">Female</button>
+                <button type="button" class="filter-pill" data-status-filter="Other">Other</button>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search name, email, blood group..." data-table-search aria-label="Search patients">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Phone</th>
-                    <th>Gender</th>
-                    <th>Blood Group</th>
-                    <th>Date of Birth</th>
-                    <th>Actions</th>
+                    <th class="sortable">Patient</th>
+                    <th>Contact</th>
+                    <th class="sortable">Gender</th>
+                    <th class="sortable">Blood Group</th>
+                    <th class="sortable">Date of Birth</th>
+                    <th>Emergency Contact</th>
+                    <th class="no-export">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for patient in patients %}
-                <tr>
-                    <td><strong>{{ patient.user.get_full_name }}</strong></td>
-                    <td>{{ patient.user.email }}</td>
-                    <td>{{ patient.user.phone }}</td>
-                    <td>{{ patient.gender }}</td>
-                    <td><span class="badge badge-approved">{{ patient.blood_group }}</span></td>
-                    <td>{{ patient.date_of_birth }}</td>
-                    <td>
-                        <div class="action-group">
-                            <a href="{% url 'edit_patient' patient.id %}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="{% url 'delete_patient' patient.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ patient.user.get_full_name }}?')">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
+                    <tr data-status="{{ patient.gender }}">
+                        <td>
+                            <div class="cell-person">
+                                <span class="cell-avatar">{% with fn=patient.user.first_name|default:patient.user.username %}{{ fn|first|upper }}{% endwith %}{{ patient.user.last_name|first|upper }}</span>
+                                <div>
+                                    <div class="cell-main">{{ patient.user.get_full_name|default:patient.user.username }}</div>
+                                    <div class="cell-sub">@{{ patient.user.username }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="cell-main fs-sm">{{ patient.user.email|default:"-" }}</div>
+                            <div class="cell-sub">{{ patient.user.phone|default:"-" }}</div>
+                        </td>
+                        <td>{{ patient.gender }}</td>
+                        <td>
+                            <span class="chip"><i class="fas fa-droplet text-danger" aria-hidden="true"></i> {{ patient.blood_group }}</span>
+                        </td>
+                        <td class="nowrap">{{ patient.date_of_birth|date:"d M Y" }}</td>
+                        <td class="nowrap">{{ patient.emergency_contact|default:"-" }}</td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'edit_patient' patient.id %}" class="btn btn-outline btn-sm">Edit</a>
+                                <button type="button" class="btn btn-danger btn-sm btn-icon-sm"
+                                        data-modal-target="#delete-patient-modal"
+                                        data-confirm-action="{% url 'delete_patient' patient.id %}"
+                                        data-confirm-title="Delete patient {{ patient.user.get_full_name|default:patient.user.username }} and their user account?"
+                                        aria-label="Delete {{ patient.user.username }}" title="Delete patient">
+                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="7" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-users"></i> No patients found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="7">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                                <h3>No patients registered</h3>
+                                <p>Patient accounts created through registration or admin panel will appear here.</p>
+                                <a href="{% url 'add_patient' %}" class="btn btn-primary btn-sm mt-3"><i class="fas fa-user-plus" aria-hidden="true"></i> Add Patient</a>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
+{% include 'includes/confirm_modal.html' with modal_id='delete-patient-modal' modal_title='Delete Patient' modal_message='This will permanently delete the patient profile and associated login account. This action cannot be undone.' confirm_label='Delete Patient' confirm_btn_class='btn-danger' %}
 {% endblock %}

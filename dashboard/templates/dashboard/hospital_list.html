@@ -1,56 +1,121 @@
-{% extends 'base.html' %}
-{% block title %}Manage Hospitals - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage Hospitals | HospitalCare Admin{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='hospitals' sidebar_role='ADMIN' %}{% endblock %}
+{% block dash_heading %}Hospitals Management{% endblock %}
+{% block dash_subheading %}Create, update and organize hospital branches in your network.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#admin-hospitals-card" data-export-name="hospitals.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'add_hospital' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus" aria-hidden="true"></i> Add Hospital</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-hospital"></i> Hospital List</h1>
-    <a href="{% url 'add_hospital' %}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Add Hospital
-    </a>
+{% block dash_content %}
+<div class="stats-grid cols-3 mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Hospitals</div>
+            <div class="stat-value" data-count="{{ hospital_count|default:0 }}">{{ hospital_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Departments</div>
+            <div class="stat-value" data-count="{{ department_count|default:0 }}">{{ department_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Doctors</div>
+            <div class="stat-value" data-count="{{ doctor_count|default:0 }}">{{ doctor_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="admin-hospitals-card" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-hospital" aria-hidden="true"></i> Hospital Directory</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search name, city, email..." data-table-search aria-label="Search hospitals">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Hospital Name</th>
+                    <th class="sortable">Hospital</th>
                     <th>Address</th>
-                    <th>Phone</th>
-                    <th>Total Doctors</th>
-                    <th>Actions</th>
+                    <th>Contact</th>
+                    <th class="sortable">Doctors</th>
+                    <th class="sortable">Departments</th>
+                    <th class="no-export">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for hospital in hospitals %}
-                <tr>
-                    <td>{{ hospital.id }}</td>
-                    <td><strong>{{ hospital.name }}</strong></td>
-                    <td>{{ hospital.address }}</td>
-                    <td>{{ hospital.phone }}</td>
-                    <td>{{ hospital.doctors.count }}</td>
-                    <td>
-                        <div class="action-group">
-                            <a href="{% url 'edit_hospital' hospital.id %}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="{% url 'delete_hospital' hospital.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ hospital.name }}?')">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
+                    <tr>
+                        <td>
+                            <div class="cell-person">
+                                <span class="cell-avatar cell-logo">
+                                    {% if hospital.logo %}
+                                        <img src="{{ hospital.logo.url }}" alt="{{ hospital.name }} logo">
+                                    {% else %}
+                                        <i class="fas fa-hospital text-accent" aria-hidden="true"></i>
+                                    {% endif %}
+                                </span>
+                                <div>
+                                    <div class="cell-main">{{ hospital.name }}</div>
+                                    <div class="cell-sub">#{{ hospital.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="fs-sm text-secondary" title="{{ hospital.address }}">{{ hospital.address|truncatechars:38 }}</td>
+                        <td>
+                            <div class="cell-main fs-sm">{{ hospital.phone }}</div>
+                            <div class="cell-sub">{{ hospital.email }}</div>
+                        </td>
+                        <td><span class="chip"><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ hospital.doctors.count }}</span></td>
+                        <td><span class="chip"><i class="fas fa-layer-group" aria-hidden="true"></i> {{ hospital.departments.count }}</span></td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'hospital_detail' hospital.id %}" class="btn btn-ghost btn-sm btn-icon-sm" title="View public page" aria-label="View {{ hospital.name }} public page">
+                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                                <a href="{% url 'edit_hospital' hospital.id %}" class="btn btn-outline btn-sm">Edit</a>
+                                <button type="button" class="btn btn-danger btn-sm btn-icon-sm"
+                                        data-modal-target="#delete-hospital-modal"
+                                        data-confirm-action="{% url 'delete_hospital' hospital.id %}"
+                                        data-confirm-title="Delete {{ hospital.name }}?"
+                                        aria-label="Delete {{ hospital.name }}" title="Delete hospital">
+                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="6" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-hospital"></i> No hospitals found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="6">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+                                <h3>No hospitals added yet</h3>
+                                <p>Add your first hospital branch to start organizing departments and doctors.</p>
+                                <a href="{% url 'add_hospital' %}" class="btn btn-primary btn-sm mt-3"><i class="fas fa-plus" aria-hidden="true"></i> Add Hospital</a>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
+{% include 'includes/confirm_modal.html' with modal_id='delete-hospital-modal' modal_title='Delete Hospital' modal_message='Deleting a hospital will also remove its linked departments, doctors and appointments. This action cannot be undone.' confirm_label='Delete Hospital' confirm_btn_class='btn-danger' %}
 {% endblock %}

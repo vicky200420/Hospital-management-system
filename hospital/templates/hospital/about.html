@@ -1,45 +1,120 @@
 {% extends 'base.html' %}
-{% block title %}About Us - HealthCare HMS{% endblock %}
+{% load static %}
+{% block title %}About Us | HospitalCare{% endblock %}
+
 {% block content %}
-
-<div class="page-header animate-in">
-    <h1>About Our Hospital</h1>
-    <p>Providing quality healthcare with experienced doctors and modern facilities</p>
-</div>
-
-<div class="about-section animate-in animate-in-1">
-    <div class="about-image">
-        <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=900&q=80" alt="Hospital">
-    </div>
-    <div class="about-text">
-        <h2>Who We Are</h2>
-        <p>Our Hospital Management System helps patients easily find doctors, book appointments, and manage their healthcare online. We bridge the gap between patients and healthcare providers.</p>
-        <p>We are committed to providing quality healthcare with experienced specialists, modern medical technology, and compassionate care. Our mission is to make healthcare accessible, efficient, and patient-centric.</p>
-        <a href="{% url 'contact' %}" class="btn btn-primary"><i class="fas fa-phone-alt"></i> Contact Us</a>
-    </div>
-</div>
-
-<div class="section animate-in">
-    <h2 class="section-title">Our Achievements</h2>
-    <p class="section-subtitle">Numbers that speak for themselves</p>
-    <div class="stats-grid">
-        <div class="stat-card colored">
-            <div class="stat-number">50+</div>
-            <div class="stat-label">Experienced Doctors</div>
+<section class="page-hero">
+    <div class="page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <a href="{% url 'home' %}"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+                <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+                <span class="current" aria-current="page">About Us</span>
+            </nav>
+            <h1>About HospitalCare</h1>
+            <p>Connecting patients with exceptional doctors and hospitals through compassionate, technology-driven healthcare.</p>
         </div>
-        <div class="stat-card">
-            <div class="stat-number">24/7</div>
-            <div class="stat-label">Emergency Services</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">10K+</div>
-            <div class="stat-label">Happy Patients</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-number">15+</div>
-            <div class="stat-label">Departments</div>
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'hospital_list' %}" class="btn btn-primary"><i class="fas fa-calendar-check" aria-hidden="true"></i> Book Appointment</a>
+            <a href="{% url 'contact' %}" class="btn btn-outline">Contact Us</a>
         </div>
     </div>
+</section>
+
+<div class="about-split">
+    <div class="about-img-wrap reveal">
+        <img src="{% static 'images/hero-doctor-patient.jpg' %}" alt="Doctor and patient at HospitalCare" width="768" height="576">
+    </div>
+    <div class="reveal">
+        <span class="eyebrow">Who We Are</span>
+        <h2 class="mb-4">Care Beyond Limits, Built on Trust</h2>
+        <p class="mb-4 text-secondary">
+            HospitalCare brings together leading hospitals, specialized departments and experienced doctors on one seamless platform.
+            Our mission is to make quality healthcare accessible, transparent and convenient for every patient.
+        </p>
+        <p class="mb-4 text-secondary">
+            Whether you need a routine consultation, a second opinion or specialized treatment, our network is designed to help you find
+            the right care at the right time.
+        </p>
+
+        <div class="value-list">
+            <div class="value-item">
+                <span class="icon-box sm icon-success"><i class="fas fa-heart-pulse" aria-hidden="true"></i></span>
+                <div>
+                    <h4>Compassion First</h4>
+                    <p>Every patient is treated with empathy, dignity and respect.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <span class="icon-box sm"><i class="fas fa-user-shield" aria-hidden="true"></i></span>
+                <div>
+                    <h4>Clinical Excellence</h4>
+                    <p>Qualified specialists and evidence-based medical practices.</p>
+                </div>
+            </div>
+            <div class="value-item">
+                <span class="icon-box sm icon-warning"><i class="fas fa-bolt" aria-hidden="true"></i></span>
+                <div>
+                    <h4>Seamless Access</h4>
+                    <p>Instant appointment booking and real-time status tracking.</p>
+                </div>
+            </div>
+        </div>
+
+        <a href="{% url 'doctor_list' %}" class="btn btn-primary mt-4">
+            Meet Our Doctors <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
 </div>
 
+<section class="section pt-0">
+    <div class="stats-grid mb-8">
+        <div class="stat-card reveal">
+            <span class="icon-box"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+            <div class="stat-info">
+                <div class="stat-label">Hospitals in Network</div>
+                <div class="stat-value" data-count="{{ hospital_count }}">{{ hospital_count }}</div>
+            </div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="icon-box icon-success"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+            <div class="stat-info">
+                <div class="stat-label">Departments</div>
+                <div class="stat-value" data-count="{{ department_count }}">{{ department_count }}</div>
+            </div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="icon-box icon-warning"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+            <div class="stat-info">
+                <div class="stat-label">Expert Doctors</div>
+                <div class="stat-value" data-count="{{ doctor_count }}">{{ doctor_count }}</div>
+            </div>
+        </div>
+        <div class="stat-card reveal">
+            <span class="icon-box icon-cyan"><i class="fas fa-users" aria-hidden="true"></i></span>
+            <div class="stat-info">
+                <div class="stat-label">Patients Registered</div>
+                <div class="stat-value" data-count="{{ patient_count }}">{{ patient_count }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-3">
+        <div class="feature-card card-hover reveal">
+            <div class="feature-icon"><i class="fas fa-bullseye" aria-hidden="true"></i></div>
+            <h3>Our Mission</h3>
+            <p>To simplify access to quality healthcare by connecting patients with the right doctors and hospitals effortlessly.</p>
+        </div>
+        <div class="feature-card card-hover reveal">
+            <div class="feature-icon"><i class="fas fa-eye" aria-hidden="true"></i></div>
+            <h3>Our Vision</h3>
+            <p>To be the most trusted digital healthcare partner, setting benchmarks in patient experience and clinical care.</p>
+        </div>
+        <div class="feature-card card-hover reveal">
+            <div class="feature-icon"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></div>
+            <h3>Our Promise</h3>
+            <p>Transparent information, verified specialists and continuous support at every stage of your treatment.</p>
+        </div>
+    </div>
+</section>
 {% endblock %}

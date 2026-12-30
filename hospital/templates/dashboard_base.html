@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block body_class %}dashboard-body{% endblock %}
+{% block page_content %}
+<div class="app-layout">
+    {% block sidebar %}{% include 'includes/sidebar.html' with active_nav='dashboard' %}{% endblock %}
+    <div class="app-content">
+        <div class="app-topbar">
+            <div class="app-topbar-left">
+                <button type="button" class="sidebar-mobile-toggle" data-sidebar-open aria-label="Open dashboard menu">
+                    <i class="fas fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="app-topbar-title">
+                    <h1>{% block dash_heading %}Dashboard{% endblock %}</h1>
+                    <p>{% block dash_subheading %}{% endblock %}</p>
+                </div>
+            </div>
+            <div class="app-topbar-actions">
+                {% block dash_actions %}{% endblock %}
+            </div>
+        </div>
+        <div class="app-page">
+            {% block dash_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

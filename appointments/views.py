@@ -1,6 +1,8 @@
-from django.shortcuts import render, get_object_or_404,redirect
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+from django.db.models import Q
 from hospital.models import Doctor
 from .forms import AppointmentForm, TimeSlotForm
 from .models import Appointment, TimeSlot
@@ -52,7 +54,12 @@ def book_appointment(request, doctor_id):
                 status__in=["Pending", "Approved"]
             ).exists()
 
-            if not slot_exists:
+            if selected_date < date.today():
+                messages.error(
+                    request,
+                    "Appointment date cannot be in the past. Please choose today or a future date."
+                )
+            elif not slot_exists:
                 messages.error(
                     request,
                     f"The doctor is not available at {selected_time} on {day_name}. Please select an available time slot."
@@ -83,6 +90,8 @@ def book_appointment(request, doctor_id):
     else:
 
         form = AppointmentForm()
+
+    form.fields["appointment_date"].widget.attrs["min"] = date.today().isoformat()
 
     day_name = date.today().strftime("%A")
     available_slots = TimeSlot.objects.filter(
@@ -117,7 +126,12 @@ def my_appointments(request):
     ).order_by("-appointment_date", "-appointment_time")
 
     context = {
-        "appointments": appointments
+        "appointments": appointments,
+        "total_count": appointments.count(),
+        "pending_count": appointments.filter(status="Pending").count(),
+        "approved_count": appointments.filter(status="Approved").count(),
+        "completed_count": appointments.filter(status="Completed").count(),
+        "cancelled_count": appointments.filter(status="Cancelled").count(),
     }
 
     return render(
@@ -143,7 +157,12 @@ def doctor_appointments(request):
     )
 
     context = {
-        "appointments": appointments
+        "appointments": appointments,
+        "total_count": appointments.count(),
+        "pending_count": appointments.filter(status="Pending").count(),
+        "approved_count": appointments.filter(status="Approved").count(),
+        "completed_count": appointments.filter(status="Completed").count(),
+        "cancelled_count": appointments.filter(status="Cancelled").count(),
     }
 
     return render(
@@ -177,6 +196,11 @@ def update_appointment_status(request, appointment_id, status):
 
         appointment.save()
 
+        messages.success(
+            request,
+            f"Appointment marked as {status.lower()}."
+        )
+
     return redirect("doctor_appointments")
 
 @login_required
@@ -198,7 +222,9 @@ def doctor_patients(request):
         request,
         "appointments/doctor_patients.html",
         {
-            "appointments": appointments
+            "appointments": appointments,
+            "patients_count": appointments.values("patient").distinct().count(),
+            "pending_count": Appointment.objects.filter(doctor=doctor, status="Pending").count(),
         }
     )
 
@@ -218,24 +244,41 @@ def manage_time_slots(request):
 
         if form.is_valid():
 
-            time_slot = form.save(commit=False)
-            time_slot.doctor = doctor
-            time_slot.save()
+            duplicate = TimeSlot.objects.filter(
+                doctor=doctor,
+                day_of_week=form.cleaned_data["day_of_week"],
+                start_time=form.cleaned_data["start_time"],
+                end_time=form.cleaned_data["end_time"],
+            ).exists()
 
-            messages.success(
-                request,
-                "Time slot added successfully."
-            )
+            if duplicate:
+                messages.error(
+                    request,
+                    "An identical time slot already exists for this day and time."
+                )
+            else:
+                time_slot = form.save(commit=False)
+                time_slot.doctor = doctor
+                time_slot.save()
 
-            return redirect("manage_time_slots")
+                messages.success(
+                    request,
+                    "Time slot added successfully."
+                )
+
+                return redirect("manage_time_slots")
 
     else:
 
         form = TimeSlotForm()
 
-    time_slots = TimeSlot.objects.filter(
-        doctor=doctor
-    ).order_by("day_of_week", "start_time")
+    day_order = {day: index for index, (day, _label) in enumerate(TimeSlot.DAYS_OF_WEEK)}
+    time_slots = sorted(
+        TimeSlot.objects.filter(doctor=doctor),
+        key=lambda slot: (day_order.get(slot.day_of_week, 99), slot.start_time),
+    )
+    total_slots = TimeSlot.objects.filter(doctor=doctor)
+    available_slots_count = total_slots.filter(is_available=True).count()
 
     return render(
         request,
@@ -243,6 +286,10 @@ def manage_time_slots(request):
         {
             "form": form,
             "time_slots": time_slots,
+            "total_slots_count": total_slots.count(),
+            "available_slots_count": available_slots_count,
+            "unavailable_slots_count": total_slots.count() - available_slots_count,
+            "pending_count": Appointment.objects.filter(doctor=doctor, status="Pending").count(),
         }
     )
 
@@ -269,3 +316,49 @@ def delete_time_slot(request, slot_id):
     )
 
     return redirect("manage_time_slots")
+
+
+@login_required
+def appointment_detail(request, pk):
+    base_qs = Appointment.objects.select_related(
+        "doctor__user", "patient__user", "hospital", "department"
+    )
+
+    if request.user.role == "ADMIN" or request.user.is_staff:
+        appointment = get_object_or_404(base_qs, pk=pk)
+    else:
+        appointment = get_object_or_404(
+            base_qs.filter(Q(patient__user=request.user) | Q(doctor__user=request.user)),
+            pk=pk
+        )
+
+    return render(
+        request,
+        "appointments/appointment_detail.html",
+        {
+            "appointment": appointment,
+            "pending_count": Appointment.objects.filter(doctor__user=request.user, status="Pending").count(),
+        }
+    )
+
+
+@login_required
+@require_POST
+def cancel_appointment(request, pk):
+    appointment = get_object_or_404(
+        Appointment,
+        pk=pk,
+        patient__user=request.user
+    )
+
+    if appointment.status in ["Pending", "Approved"]:
+        appointment.status = "Cancelled"
+        appointment.save(update_fields=["status"])
+        messages.success(request, "Your appointment has been cancelled.")
+    else:
+        messages.warning(
+            request,
+            f"This appointment cannot be cancelled because it is already {appointment.status.lower()}."
+        )
+
+    return redirect("my_appointments")

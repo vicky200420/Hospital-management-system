@@ -1,66 +1,129 @@
-{% extends 'base.html' %}
-{% block title %}My Appointments - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}My Appointments | HospitalCare{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='appointments' sidebar_role='PATIENT' %}{% endblock %}
+{% block dash_heading %}Appointment History{% endblock %}
+{% block dash_subheading %}Track upcoming visits and review your past consultations.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#my-appointments-table" data-export-name="my-appointments.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'hospital_list' %}" class="btn btn-primary btn-sm"><i class="fas fa-calendar-plus" aria-hidden="true"></i> Book New</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-calendar-alt"></i> My Appointments</h1>
+{% block dash_content %}
+<div class="stats-grid mb-6">
+    <div class="stat-card tone-warning">
+        <span class="icon-box icon-warning"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value">{{ pending_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-success">
+        <span class="icon-box icon-success"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Approved</div>
+            <div class="stat-value">{{ approved_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-clipboard-check" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value">{{ completed_count }}</div>
+        </div>
+    </div>
+    <div class="stat-card tone-danger">
+        <span class="icon-box icon-danger"><i class="fas fa-circle-xmark" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Cancelled</div>
+            <div class="stat-value">{{ cancelled_count }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="my-appointments-table" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-calendar-check" aria-hidden="true"></i> My Appointments</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="filter-pills">
+                <button type="button" class="filter-pill active" data-status-filter="all">All <span class="pill-count">{{ total_count }}</span></button>
+                <button type="button" class="filter-pill" data-status-filter="Pending">Pending</button>
+                <button type="button" class="filter-pill" data-status-filter="Approved">Approved</button>
+                <button type="button" class="filter-pill" data-status-filter="Completed">Completed</button>
+                <button type="button" class="filter-pill" data-status-filter="Cancelled">Cancelled</button>
+            </div>
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search doctor or hospital..." data-table-search aria-label="Search appointments">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>Hospital</th>
-                    <th>Department</th>
-                    <th>Doctor</th>
-                    <th>Date</th>
-                    <th>Time</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th class="sortable">Doctor</th>
+                    <th class="sortable">Hospital</th>
+                    <th class="sortable">Date</th>
+                    <th class="sortable">Time</th>
+                    <th class="sortable">Status</th>
+                    <th>Reason</th>
+                    <th class="no-export">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for appointment in appointments %}
-                <tr>
-                    <td>{{ appointment.hospital.name }}</td>
-                    <td>{{ appointment.department.name }}</td>
-                    <td>Dr. {{ appointment.doctor.user.get_full_name }}</td>
-                    <td>{{ appointment.appointment_date }}</td>
-                    <td>{{ appointment.appointment_time }}</td>
-                    <td>
-                        {% if appointment.status == "Pending" %}
-                        <span class="badge badge-pending"><i class="fas fa-clock"></i> Pending</span>
-                        {% elif appointment.status == "Approved" %}
-                        <span class="badge badge-approved"><i class="fas fa-check-circle"></i> Approved</span>
-                        {% elif appointment.status == "Completed" %}
-                        <span class="badge badge-completed"><i class="fas fa-check-double"></i> Completed</span>
-                        {% elif appointment.status == "Cancelled" %}
-                        <span class="badge badge-cancelled"><i class="fas fa-times-circle"></i> Cancelled</span>
-                        {% else %}
-                        {{ appointment.status }}
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if appointment.status == "Pending" %}
-                        <a href="#" class="btn btn-danger btn-sm">
-                            <i class="fas fa-times"></i> Cancel
-                        </a>
-                        {% else %}
-                        <span class="text-muted">--</span>
-                        {% endif %}
-                    </td>
-                </tr>
+                    <tr data-status="{{ appointment.status }}">
+                        <td>
+                            <div class="cell-person">
+                                <span class="cell-avatar">{% with dn=appointment.doctor.user.first_name|default:appointment.doctor.user.username %}{{ dn|first|upper }}{% endwith %}</span>
+                                <div>
+                                    <div class="cell-main">Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }}</div>
+                                    <div class="cell-sub">{{ appointment.department.name }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ appointment.hospital.name }}</td>
+                        <td>{{ appointment.appointment_date|date:"d M Y" }}</td>
+                        <td>{{ appointment.appointment_time|time:"g:i A" }}</td>
+                        <td><span class="badge badge-{{ appointment.status|lower }}">{{ appointment.status }}</span></td>
+                        <td class="fs-sm text-secondary" title="{{ appointment.reason }}">{{ appointment.reason|truncatechars:32 }}</td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'appointment_detail' appointment.pk %}" class="btn btn-outline btn-sm">Details</a>
+                                {% if appointment.status == 'Pending' or appointment.status == 'Approved' %}
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                            data-modal-target="#cancel-my-apt-modal"
+                                            data-confirm-action="{% url 'cancel_appointment' appointment.pk %}"
+                                            data-confirm-title="Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.username }} on {{ appointment.appointment_date|date:'d M Y' }} at {{ appointment.appointment_time|time:'g:i A' }}">Cancel</button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="7" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-calendar"></i> No appointments found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="7">
+                            <div class="empty-state-sm">
+                                <i class="fas fa-calendar-xmark" aria-hidden="true"></i>
+                                <h4>No appointments found</h4>
+                                <p>You haven't booked any appointments yet. Find a doctor and book your first visit.</p>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
+{% if total_count == 0 %}
+    <div class="text-center mt-6">
+        <a href="{% url 'doctor_list' %}" class="btn btn-primary btn-lg"><i class="fas fa-user-doctor" aria-hidden="true"></i> Find a Doctor</a>
+    </div>
+{% endif %}
+
+{% include 'includes/confirm_modal.html' with modal_id='cancel-my-apt-modal' modal_title='Cancel Appointment' modal_message='Are you sure you want to cancel this appointment? This action cannot be undone.' confirm_label='Cancel Appointment' confirm_btn_class='btn-danger' use_post=True %}
 {% endblock %}

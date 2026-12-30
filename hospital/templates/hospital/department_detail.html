@@ -1,39 +1,92 @@
 {% extends 'base.html' %}
-{% block title %}Department Details - HealthCare HMS{% endblock %}
+{% block title %}{{ department.name }} | HospitalCare{% endblock %}
+
 {% block content %}
+<section class="page-hero">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+        <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+        <a href="{% url 'department_list' %}">Departments</a>
+        <span class="sep"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
+        <span class="current" aria-current="page">{{ department.name }}</span>
+    </nav>
 
-<div class="page-header animate-in">
-    <h1>{{ department.name }}</h1>
-    <p>{{ department.hospital.name }}</p>
-</div>
-
-<div class="doctor-grid animate-in animate-in-1">
-    {% for doctor in doctors %}
-    <div class="doctor-card">
-        {% if doctor.photo %}
-        <img src="{{ doctor.photo.url }}" alt="Doctor" class="doctor-card-img">
-        {% else %}
-        <div class="doctor-card-img avatar" style="margin:1.75rem auto 1rem;width:100px;height:100px;font-size:2rem;">
-            <i class="fas fa-user-md"></i>
+    <div class="page-hero-inner">
+        <div>
+            <span class="eyebrow">{{ department.hospital.name }}</span>
+            <h1>{{ department.name }}</h1>
+            <p>{{ department.description|default:"Expert diagnosis, consultation and compassionate treatment tailored to every patient's needs." }}</p>
         </div>
-        {% endif %}
-        <div class="doctor-card-body">
-            <h3>Dr. {{ doctor.user.get_full_name }}</h3>
-            <div class="specialty">{{ doctor.specialization }}</div>
-            <div class="meta"><i class="fas fa-star"></i> {{ doctor.experience }} Years Exp.</div>
-            <div class="meta"><i class="fas fa-rupee-sign"></i> ₹ {{ doctor.consultation_fee }}</div>
-            <a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-primary btn-sm" style="margin-top:1rem;">
-                <i class="fas fa-user"></i> View Profile
+        <div class="flex flex-wrap gap-3">
+            <a href="{% url 'hospital_detail' department.hospital.id %}" class="btn btn-outline">
+                <i class="fas fa-hospital" aria-hidden="true"></i> {{ department.hospital.name }}
+            </a>
+            <a href="#department-doctors" class="btn btn-primary">
+                <i class="fas fa-user-doctor" aria-hidden="true"></i> Meet Our Doctors
             </a>
         </div>
     </div>
-    {% empty %}
-    <div class="empty-state" style="grid-column:1/-1;">
-        <div class="empty-icon"><i class="fas fa-user-md"></i></div>
-        <h3>No Doctors Available</h3>
-        <p>No doctors are currently assigned to this department.</p>
-    </div>
-    {% endfor %}
-</div>
+</section>
 
+<div id="department-doctors">
+    {% if doctors %}
+        <div class="filter-card">
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search doctors in {{ department.name }}..." data-grid-search="#dept-doctor-grid" aria-label="Search doctors in this department">
+            </div>
+            <div class="filter-count"><strong data-filter-count>{{ doctors.count }}</strong> doctors</div>
+        </div>
+
+        <div class="doctor-grid" id="dept-doctor-grid">
+            {% for doctor in doctors %}
+                <article class="doctor-card reveal filter-item">
+                    <div class="doctor-media">
+                        {% if doctor.photo %}
+                            <img src="{{ doctor.photo.url }}" alt="Dr. {{ doctor.user.get_full_name }}" class="doctor-photo" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                            <div class="doctor-placeholder" style="display:none;"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
+                        {% else %}
+                            <div class="doctor-placeholder"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
+                        {% endif %}
+                        <span class="badge {% if doctor.available %}badge-available{% else %}badge-unavailable{% endif %} doctor-media-badge">
+                            {% if doctor.available %}Available{% else %}Unavailable{% endif %}
+                        </span>
+                    </div>
+                    <div class="doctor-body">
+                        <h3><a href="{% url 'doctor_detail' doctor.id %}">Dr. {{ doctor.user.get_full_name|default:doctor.user.username }}</a></h3>
+                        <div class="doctor-specialty">{{ doctor.specialization }}</div>
+                        <p class="fs-sm text-muted mb-2"><i class="fas fa-graduation-cap text-accent" aria-hidden="true"></i> {{ doctor.qualification }}</p>
+                        <div class="doctor-facts">
+                            <span>{{ doctor.experience }} yrs experience</span>
+                            <span><strong>&#8377;{{ doctor.consultation_fee }}</strong></span>
+                        </div>
+                        <div class="doctor-actions">
+                            <a href="{% url 'doctor_detail' doctor.id %}" class="btn btn-outline btn-sm">View Profile</a>
+                            {% if doctor.available %}
+                                {% if not user.is_authenticated %}
+                                    <a href="{% url 'login' %}?next={% url 'book_appointment' doctor.id %}" class="btn btn-primary btn-sm">Book Now</a>
+                                {% elif user.role == 'PATIENT' %}
+                                    <a href="{% url 'book_appointment' doctor.id %}" class="btn btn-primary btn-sm">Book Now</a>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+
+        <div class="empty-state" data-grid-empty style="display:none;">
+            <div class="empty-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></div>
+            <h3>No matching doctors</h3>
+            <p>Try a different doctor name or keyword.</p>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-user-doctor" aria-hidden="true"></i></div>
+            <h3>No doctors listed in this department yet</h3>
+            <p>Explore other departments or contact us for assistance.</p>
+            <a href="{% url 'department_list' %}" class="btn btn-primary">Browse All Departments</a>
+        </div>
+    {% endif %}
+</div>
 {% endblock %}

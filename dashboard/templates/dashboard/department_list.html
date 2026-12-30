@@ -1,54 +1,109 @@
-{% extends 'base.html' %}
-{% block title %}Manage Departments - HealthCare HMS{% endblock %}
-{% block content %}
+{% extends 'dashboard_base.html' %}
+{% block title %}Manage Departments | HospitalCare Admin{% endblock %}
+{% block sidebar %}{% include 'includes/sidebar.html' with active_nav='departments' sidebar_role='ADMIN' %}{% endblock %}
+{% block dash_heading %}Departments Management{% endblock %}
+{% block dash_subheading %}Manage clinical departments across all hospitals in the network.{% endblock %}
+{% block dash_actions %}
+    <button type="button" class="btn btn-outline btn-sm" data-export-csv="#admin-departments-card" data-export-name="departments.csv">
+        <i class="fas fa-file-csv" aria-hidden="true"></i> Export CSV
+    </button>
+    <a href="{% url 'add_department' %}" class="btn btn-primary btn-sm"><i class="fas fa-plus" aria-hidden="true"></i> Add Department</a>
+{% endblock %}
 
-<div class="section-heading animate-in">
-    <h1><i class="fas fa-layer-group"></i> Department List</h1>
-    <a href="{% url 'add_department' %}" class="btn btn-primary">
-        <i class="fas fa-plus"></i> Add Department
-    </a>
+{% block dash_content %}
+<div class="stats-grid cols-3 mb-6">
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Total Departments</div>
+            <div class="stat-value" data-count="{{ department_count|default:0 }}">{{ department_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-hospital" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Hospitals</div>
+            <div class="stat-value" data-count="{{ hospital_count|default:0 }}">{{ hospital_count|default:0 }}</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <span class="icon-box"><i class="fas fa-user-doctor" aria-hidden="true"></i></span>
+        <div class="stat-info">
+            <div class="stat-label">Doctors</div>
+            <div class="stat-value" data-count="{{ doctor_count|default:0 }}">{{ doctor_count|default:0 }}</div>
+        </div>
+    </div>
 </div>
 
-<div class="animate-in animate-in-1">
-    <div class="table-wrapper">
+<div class="table-card" id="admin-departments-card" data-paginate="10">
+    <div class="table-toolbar">
+        <div class="table-toolbar-left">
+            <h2><i class="fas fa-layer-group" aria-hidden="true"></i> Department Directory</h2>
+        </div>
+        <div class="table-toolbar-right">
+            <div class="search-bar">
+                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                <input type="search" placeholder="Search department or hospital..." data-table-search aria-label="Search departments">
+            </div>
+        </div>
+    </div>
+    <div class="table-scroll">
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Department</th>
-                    <th>Hospital</th>
-                    <th>Total Doctors</th>
-                    <th>Actions</th>
+                    <th class="sortable">Department</th>
+                    <th class="sortable">Hospital</th>
+                    <th>Description</th>
+                    <th class="sortable">Doctors</th>
+                    <th class="no-export">Actions</th>
                 </tr>
             </thead>
             <tbody>
                 {% for department in departments %}
-                <tr>
-                    <td>{{ department.id }}</td>
-                    <td><strong>{{ department.name }}</strong></td>
-                    <td>{{ department.hospital.name }}</td>
-                    <td>{{ department.doctors.count }}</td>
-                    <td>
-                        <div class="action-group">
-                            <a href="{% url 'edit_department' department.id %}" class="btn btn-primary btn-sm">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="{% url 'delete_department' department.id %}" class="btn btn-danger btn-sm" onclick="return confirm('Delete {{ department.name }}?')">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </div>
-                    </td>
-                </tr>
+                    <tr>
+                        <td>
+                            <div class="cell-main"><i class="fas fa-layer-group text-accent" aria-hidden="true"></i> {{ department.name }}</div>
+                            <div class="cell-sub">#{{ department.id }}</div>
+                        </td>
+                        <td>
+                            <a href="{% url 'hospital_detail' department.hospital.id %}" class="text-accent">{{ department.hospital.name }}</a>
+                        </td>
+                        <td class="fs-sm text-secondary" title="{{ department.description }}">
+                            {% if department.description %}{{ department.description|truncatechars:48 }}{% else %}<span class="text-muted">No description</span>{% endif %}
+                        </td>
+                        <td><span class="chip"><i class="fas fa-user-doctor" aria-hidden="true"></i> {{ department.doctors.count }}</span></td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'department_detail' department.id %}" class="btn btn-ghost btn-sm btn-icon-sm" title="View public page" aria-label="View {{ department.name }} public page">
+                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                                <a href="{% url 'edit_department' department.id %}" class="btn btn-outline btn-sm">Edit</a>
+                                <button type="button" class="btn btn-danger btn-sm btn-icon-sm"
+                                        data-modal-target="#delete-department-modal"
+                                        data-confirm-action="{% url 'delete_department' department.id %}"
+                                        data-confirm-title="Delete {{ department.name }} department at {{ department.hospital.name }}?"
+                                        aria-label="Delete {{ department.name }}" title="Delete department">
+                                    <i class="fas fa-trash-can" aria-hidden="true"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="5" style="text-align:center;color:var(--text-muted);">
-                        <i class="fas fa-layer-group"></i> No departments found.
-                    </td>
-                </tr>
+                    <tr data-empty-row>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <span class="empty-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                                <h3>No departments created</h3>
+                                <p>Add departments under your hospitals so patients can browse specialties.</p>
+                                <a href="{% url 'add_department' %}" class="btn btn-primary btn-sm mt-3"><i class="fas fa-plus" aria-hidden="true"></i> Add Department</a>
+                            </div>
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
 
+{% include 'includes/confirm_modal.html' with modal_id='delete-department-modal' modal_title='Delete Department' modal_message='Deleting a department may also remove linked doctors and appointment references. This action cannot be undone.' confirm_label='Delete Department' confirm_btn_class='btn-danger' %}
 {% endblock %}

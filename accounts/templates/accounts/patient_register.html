@@ -1,102 +1,117 @@
 {% extends 'base.html' %}
-{% block title %}Patient Registration - HealthCare HMS{% endblock %}
-{% block content %}
+{% block title %}Patient Registration | HospitalCare{% endblock %}
+{% block main_class %}auth-main{% endblock %}
 
-<div class="page-header animate-in">
-    <h1>Patient Registration</h1>
-    <p>Create your patient account to book appointments</p>
-</div>
+{% block page_content %}
+<div class="auth-glow" aria-hidden="true"></div>
+<section class="auth-section">
+    <div class="auth-card wide">
+        <div class="auth-card-head">
+            <span class="eyebrow eyebrow-center">Join HospitalCare</span>
+            <h1>Create Your Patient Account</h1>
+            <p class="auth-subtitle">Register to book appointments with specialists and manage your health records.</p>
+        </div>
 
-<div class="form-card wide animate-in animate-in-1">
-    <form method="POST">
-        {% csrf_token %}
+        <form method="POST" action="{% url 'patient_register' %}" data-password-check data-submit-loading>
+            {% csrf_token %}
 
-        {% if messages %}
-        <div class="form-errors">
-            <ul>
-                {% for message in messages %}
-                <li>{{ message }}</li>
-                {% endfor %}
-            </ul>
-        </div>
-        {% endif %}
+            <h2 class="form-section-heading"><i class="fas fa-lock" aria-hidden="true"></i> Account Credentials</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-username"><i class="fas fa-user" aria-hidden="true"></i> Username</label>
+                    <input type="text" id="reg-username" name="username" placeholder="Choose a username" maxlength="150" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email"><i class="fas fa-envelope" aria-hidden="true"></i> Email Address</label>
+                    <input type="email" id="reg-email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-password1"><i class="fas fa-key" aria-hidden="true"></i> Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="reg-password1" name="password1" class="has-toggle" placeholder="Create password" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password2"><i class="fas fa-key" aria-hidden="true"></i> Confirm Password</label>
+                    <div class="input-wrap">
+                        <input type="password" id="reg-password2" name="password2" class="has-toggle" placeholder="Re-enter password" minlength="8" autocomplete="new-password" required>
+                        <button type="button" class="password-toggle" aria-label="Show password" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <span class="form-hint" data-password-match></span>
+                </div>
+            </div>
 
-        <div class="form-row">
-            <div class="form-group">
-                <label>Username</label>
-                <input type="text" name="username" placeholder="Choose a username" required>
+            <h2 class="form-section-heading"><i class="fas fa-id-card" aria-hidden="true"></i> Personal Information</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-first-name"><i class="fas fa-user" aria-hidden="true"></i> First Name</label>
+                    <input type="text" id="reg-first-name" name="first_name" placeholder="First name" maxlength="150" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-last-name"><i class="fas fa-user" aria-hidden="true"></i> Last Name</label>
+                    <input type="text" id="reg-last-name" name="last_name" placeholder="Last name" maxlength="150" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-phone"><i class="fas fa-phone" aria-hidden="true"></i> Phone Number</label>
+                    <input type="tel" id="reg-phone" name="phone" placeholder="10-digit mobile number" maxlength="15" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-dob"><i class="fas fa-cake-candles" aria-hidden="true"></i> Date of Birth</label>
+                    <input type="date" id="reg-dob" name="date_of_birth" required>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reg-gender"><i class="fas fa-venus-mars" aria-hidden="true"></i> Gender</label>
+                    <select id="reg-gender" name="gender" required>
+                        <option value="" selected disabled>Select gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reg-blood"><i class="fas fa-droplet" aria-hidden="true"></i> Blood Group</label>
+                    <select id="reg-blood" name="blood_group" required>
+                        <option value="" selected disabled>Select blood group</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                        <option value="O+">O+</option>
+                        <option value="O-">O-</option>
+                    </select>
+                </div>
             </div>
             <div class="form-group">
-                <label>Email</label>
-                <input type="email" name="email" placeholder="Enter your email" required>
-            </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label>First Name</label>
-                <input type="text" name="first_name" placeholder="First name" required>
+                <label for="reg-address"><i class="fas fa-location-dot" aria-hidden="true"></i> Address</label>
+                <textarea id="reg-address" name="address" rows="2" placeholder="Your residential address" required></textarea>
             </div>
             <div class="form-group">
-                <label>Last Name</label>
-                <input type="text" name="last_name" placeholder="Last name" required>
+                <label for="reg-emergency"><i class="fas fa-phone-volume" aria-hidden="true"></i> Emergency Contact Number</label>
+                <input type="tel" id="reg-emergency" name="emergency_contact" placeholder="Emergency contact number" maxlength="15" required>
             </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label>Phone Number</label>
-                <input type="text" name="phone" placeholder="Enter phone number" required>
-            </div>
-            <div class="form-group">
-                <label>Date of Birth</label>
-                <input type="date" name="date_of_birth" required>
-            </div>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label>Gender</label>
-                <select name="gender" required>
-                    <option value="">Select Gender</option>
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>Blood Group</label>
-                <select name="blood_group" required>
-                    <option value="">Select Blood Group</option>
-                    <option>A+</option><option>A-</option><option>B+</option>
-                    <option>B-</option><option>AB+</option><option>AB-</option>
-                    <option>O+</option><option>O-</option>
-                </select>
-            </div>
-        </div>
-        <div class="form-group">
-            <label>Address</label>
-            <textarea name="address" rows="3" placeholder="Enter your address" required></textarea>
-        </div>
-        <div class="form-group">
-            <label>Emergency Contact</label>
-            <input type="text" name="emergency_contact" placeholder="Emergency contact number" required>
-        </div>
-        <div class="form-row">
-            <div class="form-group">
-                <label>Password</label>
-                <input type="password" name="password1" placeholder="Create a password" required>
-            </div>
-            <div class="form-group">
-                <label>Confirm Password</label>
-                <input type="password" name="password2" placeholder="Confirm password" required>
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg">
-            <i class="fas fa-user-plus"></i> Register
-        </button>
-    </form>
 
-    <div class="auth-footer">
-        Already have an account? <a href="{% url 'login' %}">Login</a>
+            <button type="submit" class="btn btn-primary btn-lg btn-block mt-4">
+                Create Account <i class="fas fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </form>
+
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{% url 'login' %}">Sign in here</a></p>
+            <p>Registering as a doctor? <a href="{% url 'doctor_register' %}">Doctor registration</a></p>
+        </div>
     </div>
-</div>
-
+</section>
 {% endblock %}
