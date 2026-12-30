@@ -177,6 +177,7 @@ def user_login(request):
             login(request, user)
 
             next_url = request.POST.get("next") or request.GET.get("next")
+
             if next_url and url_has_allowed_host_and_scheme(
                 next_url,
                 allowed_hosts={request.get_host()},
@@ -184,7 +185,11 @@ def user_login(request):
             ):
                 return redirect(next_url)
 
-            if user.role == "ADMIN":
+            # Admin check first
+            if user.is_superuser:
+                return redirect("admin_dashboard")
+
+            elif user.role == "ADMIN":
                 return redirect("admin_dashboard")
 
             elif user.role == "DOCTOR":
@@ -193,10 +198,14 @@ def user_login(request):
             elif user.role == "PATIENT":
                 return redirect("patient_dashboard")
 
+            else:
+                messages.error(request, "User role not recognized.")
+
         else:
             messages.error(request, "Invalid username or password")
 
     return render(request, "accounts/login.html")
+
 
 
 def user_logout(request):
